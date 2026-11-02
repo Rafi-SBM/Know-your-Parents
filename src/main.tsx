@@ -2,6 +2,10 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpen } from "lucide-react";
+import {
+  FeatureWorkspace,
+  FEATURE_PAGES,
+} from "./components/feature-workspace";
 import { FamilyWorkspace } from "./components/family-workspace";
 import { readArchive, listBackups, prepareMediaUrls } from "./lib/local-store";
 import Link, { useLocation } from "./lib/navigation";
@@ -63,6 +67,10 @@ function App() {
     "/settings": "settings",
   } as const;
   const page = pages[location.pathname as keyof typeof pages];
+  const feature =
+    location.pathname in FEATURE_PAGES
+      ? (location.pathname as keyof typeof FEATURE_PAGES)
+      : null;
   return (
     <>
       <a
@@ -96,7 +104,7 @@ function App() {
             Try again
           </button>
         </main>
-      ) : !page ? (
+      ) : !page && !feature ? (
         <main className="empty-state">
           <h1>Page not found.</h1>
           <Link href="/archive" className="button primary">
@@ -108,10 +116,16 @@ function App() {
           <BookOpen size={32} />
           <p>Loading your archive…</p>
         </div>
+      ) : feature ? (
+        <FeatureWorkspace
+          key={location.pathname}
+          path={feature}
+          archive={data.archive}
+        />
       ) : (
         <FamilyWorkspace
           key={`${location.pathname}${location.search}`}
-          page={page}
+          page={page!}
           archive={data.archive}
           backups={data.backups}
           hash={data.hash}

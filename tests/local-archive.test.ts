@@ -246,3 +246,41 @@ test("application source contains no network clients or hosted database integrat
     );
   }
 });
+test("interview drafts survive reopening and publish all answers atomically", async () => {
+  const { createInterview, updateInterviewAnswer, finishInterview } =
+    await import("../src/lib/interviews");
+  await mutateArchive("person", "save", person());
+  const draft = await createInterview("mother", "childhood");
+  await updateInterviewAnswer(draft.id, "home", {
+    text: "We lived near the river.",
+  });
+  await updateInterviewAnswer(draft.id, "school", {
+    clip: {
+      id: "clip-one",
+      file: new Blob(["recording"], { type: "audio/webm" }),
+      name: "answer.webm",
+      seconds: 8,
+    },
+  });
+  db.close();
+  await db.open();
+  assert.equal((await db.interviews.get(draft.id))?.answers.length, 2);
+  const ids = await finishInterview(draft.id);
+  const { archive } = await readArchive();
+  assert.equal(ids.length, 2);
+  assert.equal(archive.stories.length, 2);
+  assert.equal(archive.media.length, 1);
+  assert.equal(archive.stories[0].interview?.sessionId, draft.id);
+  assert.equal(await db.interviews.get(draft.id), undefined);
+  assert.equal(validateArchive(JSON.parse(await exportJson())).isValid, true);
+});
+test("empty interviews remain drafts instead of creating empty stories", async () => {
+  const { createInterview, finishInterview } = await import(
+    "../src/lib/interviews"
+  );
+  await mutateArchive("person", "save", person());
+  const d = await createInterview("mother", "first-job");
+  await assert.rejects(finishInterview(d.id), /at least one/);
+  assert.ok(await db.interviews.get(d.id));
+  assert.equal((await readArchive()).archive.stories.length, 0);
+});

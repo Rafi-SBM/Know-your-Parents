@@ -1,3 +1,4 @@
+import type { InterviewDraft } from "./interview-types";
 import Dexie, { type Table } from "dexie";
 import { createDefaultArchive, validateArchive } from "./archive-schema";
 import type {
@@ -10,8 +11,9 @@ import type {
 
 type ArchiveRecord = { id: string; archive: FamilyArchive; hash: string };
 type SnapshotRecord = BackupSnapshot & { archive: FamilyArchive };
-type LocalMedia = { id: string; blob: Blob; name: string };
+export type LocalMedia = { id: string; blob: Blob; name: string };
 export class ArchiveDatabase extends Dexie {
+  interviews!: Table<InterviewDraft, string>;
   archives!: Table<ArchiveRecord, string>;
   snapshots!: Table<SnapshotRecord, string>;
   files!: Table<LocalMedia, string>;
@@ -22,6 +24,7 @@ export class ArchiveDatabase extends Dexie {
       snapshots: "fileName,createdAt",
       files: "id",
     });
+    this.version(2).stores({ interviews: "id,personId,updatedAt" });
   }
 }
 export const db = new ArchiveDatabase();

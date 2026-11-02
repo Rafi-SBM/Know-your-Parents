@@ -458,6 +458,12 @@ export function FamilyWorkspace({
       {message && <Status error={error}>{message}</Status>}
       {page === "home" && (
         <>
+          <div className="feature-shortcuts">
+            <Link href="/archive/interview">
+              <Mic size={18} />
+              Start a guided interview <ArrowRight size={16} />
+            </Link>
+          </div>
           <div className="archive-summary" aria-label="Archive summary">
             <Link href="/archive/people">
               <Users size={19} />

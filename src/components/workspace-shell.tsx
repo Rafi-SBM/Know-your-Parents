@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import {
   BookOpen,
+  Mic,
   Users,
   Images,
   History,
@@ -21,6 +22,7 @@ const items = [
   ["/archive/people", "People", Users],
   ["/archive/timeline", "Timeline", History],
   ["/archive/ask", "Ask your archive", MessageCircle],
+  ["/archive/interview", "Guided interview", Mic],
 ] as const;
 
 export function ArchiveMark() {
@@ -195,7 +197,14 @@ export function WorkspaceShell({
       </div>
       <nav className="mobile-bottom" aria-label="Mobile archive navigation">
         {items
-          .filter(([href]) => href !== "/archive/timeline")
+          .filter(([href]) =>
+            [
+              "/archive",
+              "/archive/memories",
+              "/archive/people",
+              "/archive/ask",
+            ].includes(href),
+          )
           .map(([href, label, Icon]) => (
             <Link
               key={href}

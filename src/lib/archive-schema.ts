@@ -87,6 +87,9 @@ const archiveShape = z.object({
       z.object({
         id,
         personId: id,
+        interview: z
+          .object({ sessionId: id, topic: text, questionId: id })
+          .optional(),
         title: z.string().trim().min(1).max(500),
         narrative: z.string().trim().min(1).max(100000),
         narratorName: text.optional(),

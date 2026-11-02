@@ -52,6 +52,7 @@ export interface LifeEvent {
 }
 
 export interface Story {
+  interview?: { sessionId: string; topic: string; questionId: string };
   id: string;
   personId: string;
   title: string;
