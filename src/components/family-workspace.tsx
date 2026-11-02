@@ -45,6 +45,7 @@ import { storiesForPerson } from "@/lib/photos";
 import { ArchiveIllustration } from "./archive-illustration";
 import { WorkspaceShell } from "./workspace-shell";
 import { ArchiveWelcome } from "./landing-page";
+import { BackupPanel } from "./backup-panel";
 import type {
   FamilyArchive,
   Person,
@@ -1903,12 +1904,14 @@ function Settings({
           <code>{hash}</code>
         </details>
       </section>
+      <BackupPanel archive={archive} />
       <section className="panel">
-        <span className="eyebrow">Export</span>
+        <span className="eyebrow">Other export formats</span>
         <h2>Download your archive</h2>
         <p className="muted">
-          Download an open JSON archive with your attachments included. CSV
-          gives you a spreadsheet of your records.
+          These files are not password-protected. Download an open JSON archive
+          with your attachments included. CSV gives you a spreadsheet of your
+          records.
         </p>
         <div className="export-actions">
           <button

@@ -63,6 +63,7 @@ export async function saveArchive(
   input: FamilyArchive,
   expectedVersion?: string,
   newFiles: LocalMedia[] = [],
+  importedDrafts?: InterviewDraft[],
 ) {
   const check = validateArchive(input);
   if (!check.isValid) throw new Error(check.errors.slice(0, 3).join(" "));
@@ -79,50 +80,63 @@ export async function saveArchive(
     ).toISOString(),
   };
   const hash = await sha256(JSON.stringify(archive));
-  await db.transaction("rw", db.archives, db.snapshots, db.files, async () => {
-    const latest = await db.archives.get("primary");
-    if (latest?.archive.updatedAt !== expected)
-      throw new Error(
-        "This archive changed in another tab. Refresh and try again.",
-      );
-    for (const media of archive.media) {
-      if (
-        media.url.startsWith("local-media:") &&
-        !newFiles.some((f) => `local-media:${f.id}` === media.url) &&
-        !(await db.files.get(media.url.slice(12)))
-      )
+  await db.transaction(
+    "rw",
+    [db.archives, db.snapshots, db.files, db.interviews],
+    async () => {
+      const latest = await db.archives.get("primary");
+      if (latest?.archive.updatedAt !== expected)
         throw new Error(
-          `Missing attachment: ${media.title}. Import a complete JSON backup instead.`,
+          "This archive changed in another tab. Refresh and try again.",
         );
-    }
-    const fileName = `family-archive-${crypto.randomUUID()}.json`;
-    await db.snapshots.add({
-      fileName,
-      archive: current.archive,
-      createdAt: archive.updatedAt,
-      sizeBytes: new TextEncoder().encode(JSON.stringify(current.archive))
-        .length,
-    });
-    const older = await db.snapshots
-      .orderBy("createdAt")
-      .reverse()
-      .offset(100)
-      .primaryKeys();
-    await db.snapshots.bulkDelete(older);
-    if (newFiles.length) await db.files.bulkPut(newFiles);
-    const snapshots = await db.snapshots.toArray();
-    const referenced = new Set(
-      [archive, ...snapshots.map((s) => s.archive)]
-        .flatMap((a) => a.media.map((m) => m.url))
-        .filter((u) => u.startsWith("local-media:"))
-        .map((u) => u.slice(12)),
-    );
-    const unused = (await db.files.toCollection().primaryKeys()).filter(
-      (id) => !referenced.has(id),
-    );
-    await db.files.bulkDelete(unused);
-    await db.archives.put({ id: "primary", archive, hash });
-  });
+      for (const media of archive.media) {
+        if (
+          media.url.startsWith("local-media:") &&
+          !newFiles.some((f) => `local-media:${f.id}` === media.url) &&
+          !(await db.files.get(media.url.slice(12)))
+        )
+          throw new Error(
+            `Missing attachment: ${media.title}. Import a complete JSON backup instead.`,
+          );
+      }
+      const fileName = `family-archive-${crypto.randomUUID()}.json`;
+      await db.snapshots.add({
+        fileName,
+        archive: current.archive,
+        createdAt: archive.updatedAt,
+        sizeBytes: new TextEncoder().encode(JSON.stringify(current.archive))
+          .length,
+      });
+      const older = await db.snapshots
+        .orderBy("createdAt")
+        .reverse()
+        .offset(100)
+        .primaryKeys();
+      await db.snapshots.bulkDelete(older);
+      if (newFiles.length) await db.files.bulkPut(newFiles);
+      const snapshots = await db.snapshots.toArray();
+      const referenced = new Set(
+        [archive, ...snapshots.map((s) => s.archive)]
+          .flatMap((a) => a.media.map((m) => m.url))
+          .filter((u) => u.startsWith("local-media:"))
+          .map((u) => u.slice(12)),
+      );
+      const unused = (await db.files.toCollection().primaryKeys()).filter(
+        (id) => !referenced.has(id),
+      );
+      await db.files.bulkDelete(unused);
+      await db.archives.put({ id: "primary", archive, hash });
+      if (importedDrafts)
+        for (const draft of importedDrafts) {
+          const existing = await db.interviews.get(draft.id);
+          if (existing?.updatedAt === draft.updatedAt) continue;
+          await db.interviews.add({
+            ...draft,
+            id: existing ? crypto.randomUUID() : draft.id,
+          });
+        }
+    },
+  );
   return archive;
 }
 export async function listBackups(): Promise<BackupSnapshot[]> {
@@ -352,12 +366,12 @@ export async function saveMemory(form: FormData) {
   await saveArchive(archive, undefined, files);
   return story;
 }
-async function blobToDataUrl(blob: Blob) {
+export async function blobToDataUrl(blob: Blob) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = "";
   for (let i = 0; i < bytes.length; i += 8192)
     binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return `data:${blob.type || "application/octet-stream"};base64,${btoa(binary)}`;
+  return `data:${blob.type.split(";")[0] || "application/octet-stream"};base64,${btoa(binary)}`;
 }
 export async function exportJson() {
   const { archive } = await readArchive();
@@ -385,7 +399,10 @@ export async function exportJson() {
     2,
   );
 }
-export async function importArchive(input: FamilyArchive) {
+export async function importArchive(
+  input: FamilyArchive,
+  importedDrafts?: InterviewDraft[],
+) {
   const check = validateArchive(input);
   if (!check.isValid) throw new Error(check.errors.slice(0, 3).join(" "));
   const archive = structuredClone(input);
@@ -414,7 +431,7 @@ export async function importArchive(input: FamilyArchive) {
     url: s.url ? replacements.get(s.url) || s.url : undefined,
   }));
   const current = await readArchive();
-  return saveArchive(archive, current.archive.updatedAt, files);
+  return saveArchive(archive, current.archive.updatedAt, files, importedDrafts);
 }
 export function exportCsv(archive: FamilyArchive) {
   const cell = (v: string) => {

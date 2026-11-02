@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import archiveMarkUrl from "@/assets/family-mark.svg";
+import { BackupReminder, LastBackupDate } from "./backup-panel";
 import {
   BookOpen,
   BookCopy,
@@ -175,6 +176,7 @@ export function WorkspaceShell({
           <Link href="/settings">
             Manage storage <ArrowRight size={15} />
           </Link>
+          <LastBackupDate />
           <span className="product-note">
             Independent, open-source software.
           </span>
@@ -182,6 +184,7 @@ export function WorkspaceShell({
       </aside>
       <div className="workspace-main">
         <main id="main-content" tabIndex={-1} className="workspace-content">
+          {path !== "/settings" && <BackupReminder />}
           <div className="page-heading">
             <div>
               <h1>{title}</h1>
