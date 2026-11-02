@@ -1,3 +1,4 @@
+import type { PhotoDetails } from "./photos";
 export type PrivacyLevel = "private" | "family" | "public";
 
 export type MediaType = "photo" | "audio" | "video" | "document";
@@ -33,6 +34,7 @@ export interface SourceCitation {
 }
 
 export interface MediaAsset {
+  photo?: PhotoDetails;
   id: string;
   title: string;
   type: MediaType;

@@ -2,7 +2,14 @@ import type { FamilyArchive } from "@/lib/archive-types";
 import { WorkspaceShell } from "./workspace-shell";
 import { InterviewWorkspace } from "./interview-workspace";
 import { FamilyTreeWorkspace } from "./family-tree-workspace";
+import { PhotoStoriesWorkspace } from "./photo-stories-workspace";
 export const FEATURE_PAGES = {
+  "/archive/photos": {
+    title: "Photo stories",
+    description:
+      "Identify people, add dates and places, and keep the stories behind your photographs.",
+    component: PhotoStoriesWorkspace,
+  },
   "/archive/tree": {
     title: "Family tree",
     description:

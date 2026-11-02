@@ -208,11 +208,26 @@ export function queryArchiveMemories(
           ? `${personName(person)} ${person.givenName} ${person.familyName} ${person.relationshipToYou || ""}`
           : "",
       );
+      const photoTerms = archive.media
+        .filter((m) => story.mediaIds.includes(m.id) && m.photo)
+        .flatMap((m) =>
+          tokenize(
+            `${m.photo?.place || ""} ${m.photo?.takenAt || ""} ${m.photo?.people
+              .map((t) => {
+                const p = peopleById.get(t.personId);
+                return p
+                  ? `${p.givenName} ${p.familyName} ${p.relationshipToYou || ""}`
+                  : "";
+              })
+              .join(" ")}`,
+          ),
+        );
       const storyTerms = new Set([
         ...titleTerms,
         ...narrativeTerms,
         ...tagTerms,
         ...identityTerms,
+        ...photoTerms,
       ]);
       const matchedTerms = queryTerms.filter((term) => storyTerms.has(term));
       const matchedTags = story.tags.filter((tag) =>

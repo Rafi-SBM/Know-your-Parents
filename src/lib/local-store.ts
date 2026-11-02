@@ -175,6 +175,17 @@ export async function mutateArchive(
         throw new Error(
           "Remove or reassign their memories and milestones before removing this person.",
         );
+      archive.media = archive.media.map((m) =>
+        m.photo
+          ? {
+              ...m,
+              photo: {
+                ...m.photo,
+                people: m.photo.people.filter((t) => t.personId !== id),
+              },
+            }
+          : m,
+      );
       archive.people = archive.people
         .filter((p) => p.id !== id)
         .map((p) => ({

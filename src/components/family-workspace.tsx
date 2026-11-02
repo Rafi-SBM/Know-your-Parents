@@ -40,6 +40,8 @@ import {
 } from "@/lib/local-store";
 import { validateArchive } from "@/lib/archive-schema";
 import { answerArchiveQuestion } from "@/lib/advisor";
+import { PhotoImage } from "./photo-image";
+import { storiesForPerson } from "@/lib/photos";
 import { ArchiveIllustration } from "./archive-illustration";
 import { WorkspaceShell } from "./workspace-shell";
 import type {
@@ -409,16 +411,18 @@ export function FamilyWorkspace({
   const visible = archive.stories
     .filter(
       (s) =>
-        (!filter || s.personId === filter) && (!tag || s.tags.includes(tag)),
+        (!filter ||
+          storiesForPerson(archive, filter).some(
+            (linked) => linked.id === s.id,
+          )) &&
+        (!tag || s.tags.includes(tag)),
     )
     .sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
   const matches = query.trim()
     ? queryArchiveMemories(
         {
           ...archive,
-          stories: filter
-            ? archive.stories.filter((s) => s.personId === filter)
-            : archive.stories,
+          stories: filter ? storiesForPerson(archive, filter) : archive.stories,
         },
         query,
         filter || undefined,
@@ -466,6 +470,10 @@ export function FamilyWorkspace({
             <Link href="/archive/tree">
               <Users size={18} />
               Explore family tree <ArrowRight size={16} />
+            </Link>
+            <Link href="/archive/photos">
+              <Images size={18} />
+              Add a photo story <ArrowRight size={16} />
             </Link>
           </div>
           <div className="archive-summary" aria-label="Archive summary">
@@ -901,7 +909,7 @@ export function FamilyWorkspace({
               .map((m) => (
                 <div className="attachment" key={m.id}>
                   {m.type === "photo" ? (
-                    <img src={mediaUrl(m.url)} alt={m.title} />
+                    <PhotoImage media={m} people={archive.people} />
                   ) : m.type === "audio" ? (
                     <audio controls preload="metadata" src={mediaUrl(m.url)} />
                   ) : m.type === "video" ? (

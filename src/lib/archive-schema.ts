@@ -1,3 +1,4 @@
+import { validPhotoDate } from "./photo-date";
 import { z } from "zod";
 import { FamilyArchive, ValidationResult } from "@/lib/archive-types";
 
@@ -130,6 +131,28 @@ const archiveShape = z.object({
         id,
         title: z.string().trim().min(1).max(500),
         type: z.enum(["photo", "audio", "video", "document"]),
+        photo: z
+          .object({
+            takenAt: z
+              .string()
+              .refine(
+                validPhotoDate,
+                "Use a valid YYYY, YYYY-MM, or YYYY-MM-DD date.",
+              )
+              .optional(),
+            approximate: z.boolean(),
+            place: z.string().max(500).optional(),
+            people: z
+              .array(
+                z.object({
+                  personId: id,
+                  x: z.number().min(0).max(1),
+                  y: z.number().min(0).max(1),
+                }),
+              )
+              .max(100),
+          })
+          .optional(),
         url: safeUrl,
         capturedAt: date.optional(),
         notes: text.optional(),
@@ -247,6 +270,15 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
     }
 
     mediaIds.add(mediaItem.id);
+    if (mediaItem.photo) {
+      if (mediaItem.type !== "photo")
+        errors.push("Photo details must belong to a photograph.");
+      for (const tag of mediaItem.photo.people)
+        if (!personIds.has(tag.personId))
+          errors.push(
+            `Photo ${mediaItem.id} references unknown person ${tag.personId}.`,
+          );
+    }
 
     if (!mediaItem.title.trim()) {
       errors.push(`Media ${mediaItem.id} is missing title.`);

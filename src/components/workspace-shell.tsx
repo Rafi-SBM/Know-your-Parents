@@ -6,6 +6,7 @@ import {
   Mic,
   Users,
   Images,
+  Camera,
   History,
   Search,
   MessageCircle,
@@ -20,6 +21,7 @@ import {
 const items = [
   ["/archive", "Overview", BookOpen],
   ["/archive/memories", "Memories", Images],
+  ["/archive/photos", "Photo stories", Camera],
   ["/archive/people", "People", Users],
   ["/archive/tree", "Family tree", Network],
   ["/archive/timeline", "Timeline", History],

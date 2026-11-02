@@ -284,3 +284,77 @@ test("empty interviews remain drafts instead of creating empty stories", async (
   assert.ok(await db.interviews.get(d.id));
   assert.equal((await readArchive()).archive.stories.length, 0);
 });
+test("photo stories keep position tags, partial dates and narration through export/import", async () => {
+  const { savePhotoStory, storiesForPerson } = await import(
+    "../src/lib/photos"
+  );
+  await mutateArchive("person", "save", person());
+  await mutateArchive("person", "save", {
+    ...person("aunt"),
+    givenName: "Nila",
+  });
+  const story = await savePhotoStory({
+    personId: "mother",
+    title: "At the old house",
+    narrative: "Two sisters in the courtyard.",
+    photo: new File(["fake image bytes"], "courtyard.png", {
+      type: "image/png",
+    }),
+    narration: new File(["audio bytes"], "explanation.webm", {
+      type: "audio/webm",
+    }),
+    details: {
+      takenAt: "1974-06",
+      approximate: true,
+      place: "Ahmedabad",
+      people: [{ personId: "aunt", x: 0.3, y: 0.5 }],
+    },
+  });
+  let { archive } = await readArchive();
+  assert.equal(story.mediaIds.length, 2);
+  assert.equal(storiesForPerson(archive, "aunt")[0].id, story.id);
+  assert.equal(
+    queryArchiveMemories(archive, "Nila").matches[0]?.storyId,
+    story.id,
+  );
+  await importArchive(JSON.parse(await exportJson()));
+  archive = (await readArchive()).archive;
+  const photo = archive.media.find((m) => m.type === "photo")!;
+  assert.equal(photo.photo?.takenAt, "1974-06");
+  assert.equal(photo.photo?.people[0].x, 0.3);
+  assert.equal(photo.photo?.place, "Ahmedabad");
+  assert.equal(archive.media.filter((m) => m.type === "audio").length, 1);
+});
+test("photo validation rejects impossible dates, missing people and out-of-bounds tags", async () => {
+  const { savePhotoStory } = await import("../src/lib/photos");
+  await mutateArchive("person", "save", person());
+  const input = {
+    personId: "mother",
+    title: "Photo",
+    narrative: "A caption",
+    photo: new File(["image"], "photo.png", { type: "image/png" }),
+    details: { takenAt: "1974-02-30", approximate: false, people: [] },
+  };
+  await assert.rejects(savePhotoStory(input), /date/i);
+  await assert.rejects(
+    savePhotoStory({
+      ...input,
+      details: {
+        approximate: false,
+        people: [{ personId: "missing", x: 0.2, y: 0.2 }],
+      },
+    }),
+    /unknown person/,
+  );
+  await assert.rejects(
+    savePhotoStory({
+      ...input,
+      details: {
+        approximate: false,
+        people: [{ personId: "mother", x: 2, y: 0.2 }],
+      },
+    }),
+  );
+  assert.equal((await readArchive()).archive.stories.length, 0);
+  assert.equal(await db.files.count(), 0);
+});

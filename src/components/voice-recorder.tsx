@@ -13,10 +13,12 @@ export function VoiceRecorder({
   onClip,
   disabled = false,
   onActiveChange,
+  label = "Record answer",
 }: {
   onClip: (file: File, seconds: number) => Promise<void> | void;
   disabled?: boolean;
   onActiveChange?: (active: boolean) => void;
+  label?: string;
 }) {
   const [state, setState] = useState<
     "idle" | "starting" | "recording" | "paused" | "saving"
@@ -143,7 +145,7 @@ export function VoiceRecorder({
               ? "Saving recording…"
               : state === "starting"
                 ? "Opening microphone…"
-                : "Record answer"}
+                : label}
           </button>
         ) : (
           <>

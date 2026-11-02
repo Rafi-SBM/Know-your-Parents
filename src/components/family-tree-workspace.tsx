@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Minus, Plus, Users, ArrowRight, CalendarDays } from "lucide-react";
 import type { FamilyArchive } from "@/lib/archive-types";
+import { storiesForPerson } from "@/lib/photos";
+import { useLocation } from "@/lib/navigation";
 import { layoutFamilyTree } from "@/lib/family-tree";
 import Link from "@/lib/navigation";
 const personName = (p: {
@@ -13,12 +15,14 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
     () => layoutFamilyTree(archive.people),
     [archive.people],
   );
-  const [selected, setSelected] = useState(archive.people[0]?.id || "");
+  const [selected, setSelected] = useState(
+    useLocation().searchParams.get("personId") || archive.people[0]?.id || "",
+  );
   const [zoom, setZoom] = useState(1);
   const detail = useRef<HTMLElement>(null);
   const person = archive.people.find((p) => p.id === selected);
   const byId = new Map(layout.nodes.map((n) => [n.person.id, n]));
-  const stories = archive.stories.filter((s) => s.personId === selected);
+  const stories = storiesForPerson(archive, selected);
   const events = archive.events
     .filter((e) => e.personId === selected)
     .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
