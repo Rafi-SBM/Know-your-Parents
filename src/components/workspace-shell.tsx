@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import {
   BookOpen,
+  Network,
   Mic,
   Users,
   Images,
@@ -20,6 +21,7 @@ const items = [
   ["/archive", "Overview", BookOpen],
   ["/archive/memories", "Memories", Images],
   ["/archive/people", "People", Users],
+  ["/archive/tree", "Family tree", Network],
   ["/archive/timeline", "Timeline", History],
   ["/archive/ask", "Ask your archive", MessageCircle],
   ["/archive/interview", "Guided interview", Mic],

@@ -463,6 +463,10 @@ export function FamilyWorkspace({
               <Mic size={18} />
               Start a guided interview <ArrowRight size={16} />
             </Link>
+            <Link href="/archive/tree">
+              <Users size={18} />
+              Explore family tree <ArrowRight size={16} />
+            </Link>
           </div>
           <div className="archive-summary" aria-label="Archive summary">
             <Link href="/archive/people">
