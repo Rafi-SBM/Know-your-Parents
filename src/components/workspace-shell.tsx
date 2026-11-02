@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
+import archiveMarkUrl from "@/assets/family-mark.svg";
 import {
   BookOpen,
   BookCopy,
@@ -35,20 +36,13 @@ const items = [
 
 export function ArchiveMark() {
   return (
-    <svg
+    <img
       className="archive-mark"
       width="36"
       height="36"
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-    >
-      <path d="M5 9a4 4 0 0 1 4-4h9v13H5Z" fill="#4285f4" />
-      <path d="M18 5h9a4 4 0 0 1 4 4v9H18Z" fill="#ea4335" />
-      <path d="M18 18h13v9a4 4 0 0 1-4 4h-9Z" fill="#fbbc04" />
-      <path d="M5 18h13v13H9a4 4 0 0 1-4-4Z" fill="#34a853" />
-      <path d="M11 11h14v14H11Z" fill="white" />
-      <path d="m14 20 3-4 2 2 2-3 2 6H13Z" fill="#d2e3fc" />
-    </svg>
+      src={archiveMarkUrl}
+      alt=""
+    />
   );
 }
 
