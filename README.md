@@ -25,6 +25,23 @@ npm run preview
 
 The production build is a static `dist/` folder. Serve it from any static host over HTTPS (or localhost). Navigation uses hash routes, so deep links and offline navigation work without server rewrite rules. Opening `index.html` through `file://` is not supported.
 
+## Deploy to Vercel
+
+The app is a static Vite project. `vercel.json` sets the build command, output directory, and cache policy for app assets and the offline worker. No server functions, environment variables, database, or accounts are needed.
+
+```sh
+vercel link
+vercel --prod
+```
+
+Choose your own Vercel account and project when prompted. `dist/` contains the complete app. The `.vercelignore` file excludes local output, private environment files, and prototype documentation from deployment.
+
+An archive belongs to the browser **and the exact site address**. When moving from one host to another, download a full JSON backup from the old address, then import it at the new address. Hosting changes never transfer family data automatically.
+
+## Interface
+
+The interface uses Material-style navigation, outlined fields, a single global search, and self-hosted Roboto. It is independent open-source software, not a Google product. The bundled Roboto font is covered by its [OFL license](public/fonts/roboto-OFL.txt). All fonts and interface assets are served with the app and cached locally for offline use.
+
 ## What works
 
 - **People:** create and edit profiles, birthdays, birthplaces, biographies, memorial profiles, and reciprocal parent/child/spouse relationships. Parent cycles are rejected.
@@ -60,7 +77,7 @@ Microphone recording requires HTTPS or localhost and permission from the browser
 
 ## Source map
 
-- `src/main.tsx`: app startup, routes, live local data, and landing page.
+- `src/main.tsx`: app startup, routes, and live local data.
 - `src/components/family-workspace.tsx`: archive screens and user flows.
 - `src/components/workspace-shell.tsx`: responsive navigation.
 - `src/lib/local-store.ts`: local transactions, files, backups, import/export.

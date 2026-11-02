@@ -1,0 +1,15 @@
+.git
+.openai
+.vercel
+node_modules
+dist
+outputs
+data
+.env*
+.dev.vars*
+.vinext
+.wrangler
+.sites-runtime
+*.tsbuildinfo
+report.md
+KNOW_YOUR_PARENTS_REDESIGN_MASTER_PROMPT.md
