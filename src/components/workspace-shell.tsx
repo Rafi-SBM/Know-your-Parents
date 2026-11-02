@@ -1,32 +1,50 @@
-"use client";
-import Link from "@/lib/navigation";
-import { usePathname } from "@/lib/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import Link, { useLocation, useRouter } from "@/lib/navigation";
 import {
   BookOpen,
   Users,
-  Headphones,
-  Clock3,
+  Images,
+  History,
   Search,
   MessageCircle,
   Plus,
-  Settings2,
-  ArrowUpRight,
-  LockKeyhole,
-  ChevronRight,
-  Sprout,
+  Settings,
+  HardDrive,
+  Menu,
+  X,
+  ArrowRight,
 } from "lucide-react";
+
 const items = [
   ["/archive", "Overview", BookOpen],
-  ["/archive/people", "Your people", Users],
-  ["/archive/memories", "Memories", Headphones],
-  ["/archive/timeline", "Family timeline", Clock3],
-  ["/archive/search", "Search memories", Search],
+  ["/archive/memories", "Memories", Images],
+  ["/archive/people", "People", Users],
+  ["/archive/timeline", "Timeline", History],
   ["/archive/ask", "Ask your archive", MessageCircle],
 ] as const;
+
+export function ArchiveMark() {
+  return (
+    <svg
+      className="archive-mark"
+      width="36"
+      height="36"
+      viewBox="0 0 36 36"
+      aria-hidden="true"
+    >
+      <path d="M5 9a4 4 0 0 1 4-4h9v13H5Z" fill="#4285f4" />
+      <path d="M18 5h9a4 4 0 0 1 4 4v9H18Z" fill="#ea4335" />
+      <path d="M18 18h13v9a4 4 0 0 1-4 4h-9Z" fill="#fbbc04" />
+      <path d="M5 18h13v13H9a4 4 0 0 1-4-4Z" fill="#34a853" />
+      <path d="M11 11h14v14H11Z" fill="white" />
+      <path d="m14 20 3-4 2 2 2-3 2 6H13Z" fill="#d2e3fc" />
+    </svg>
+  );
+}
+
 export function WorkspaceShell({
   children,
   title,
-  eyebrow = "YOUR LIVING FAMILY ARCHIVE",
   description,
   action,
 }: {
@@ -36,88 +54,132 @@ export function WorkspaceShell({
   description?: string;
   action?: React.ReactNode;
 }) {
-  const path = usePathname();
+  const location = useLocation();
+  const path = location.pathname === "/" ? "/archive" : location.pathname;
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(location.searchParams.get("q") || "");
+  useEffect(() => {
+    setOpen(false);
+    setQuery(location.searchParams.get("q") || "");
+  }, [location.pathname, location.search]);
+  function search(event: FormEvent) {
+    event.preventDefault();
+    router.push(`/archive/search?q=${encodeURIComponent(query.trim())}`);
+  }
   return (
     <div className="workspace">
-      <aside className="workspace-sidebar">
-        <Link href="/" className="brand">
-          <span className="brand-mark">
-            <Sprout size={25} />
-          </span>
-          <span>
-            Know Your
-            <br />
-            Parents
-            <span className="brand-caption">The stories stay with us.</span>
-          </span>
+      <header className="app-header">
+        <button
+          className="icon-button menu-toggle"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-expanded={open}
+          aria-controls="archive-navigation"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+        <Link
+          href="/archive"
+          className="brand"
+          aria-label="Know Your Parents home"
+        >
+          <ArchiveMark />
+          <span>Know Your Parents</span>
         </Link>
-        <div className="sidebar-label">YOUR FAMILY SPACE</div>
+        <form className="global-search" role="search" onSubmit={search}>
+          <button
+            type="submit"
+            className="icon-button"
+            aria-label="Search archive"
+          >
+            <Search size={23} />
+          </button>
+          <input
+            aria-label="Search memories, people, and places"
+            placeholder="Search memories, people, and places"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+            >
+              <X size={20} />
+            </button>
+          )}
+        </form>
+        <Link href="/settings" className="device-status">
+          <HardDrive size={20} />
+          <span>Saved on this device</span>
+        </Link>
+        <Link
+          href="/settings"
+          className="icon-button header-settings"
+          aria-label="Archive settings"
+        >
+          <Settings size={23} />
+        </Link>
+      </header>
+      {open && (
+        <button
+          className="nav-scrim"
+          aria-label="Close navigation"
+          onClick={() => setOpen(false)}
+        />
+      )}
+      <aside
+        className={`workspace-sidebar ${open ? "is-open" : ""}`}
+        id="archive-navigation"
+      >
+        <Link href="/archive/capture" className="create-button">
+          <Plus size={26} />
+          <span>Add memory</span>
+        </Link>
         <nav aria-label="Archive navigation">
           {items.map(([href, label, Icon]) => (
             <Link
               key={href}
               href={href}
-              className={path === href ? "nav-item active" : "nav-item"}
+              aria-current={path === href ? "page" : undefined}
+              className={`nav-item ${path === href ? "active" : ""}`}
             >
-              <Icon size={19} />
-              {label}
-              {path === href && (
-                <ChevronRight size={15} className="nav-chevron" />
-              )}
+              <Icon size={22} />
+              <span>{label}</span>
             </Link>
           ))}
         </nav>
+        <div className="sidebar-divider" />
         <Link
-          href="/archive/capture"
-          className="button primary sidebar-capture"
+          href="/settings"
+          aria-current={path === "/settings" ? "page" : undefined}
+          className={`nav-item ${path === "/settings" ? "active" : ""}`}
         >
-          <Plus size={17} />
-          Preserve a memory
+          <Settings size={22} />
+          <span>Settings & backups</span>
         </Link>
         <div className="sidebar-bottom">
-          <div className="private-note">
-            <LockKeyhole size={17} />
-            <div>
-              <strong>Only on this device.</strong>
-              <span>No account. No uploads. No cloud.</span>
-            </div>
-          </div>
-          <Link
-            href="/settings"
-            className={`nav-item ${path === "/settings" ? "active" : ""}`}
-          >
-            <Settings2 size={19} />
-            Settings & backups
+          <HardDrive size={21} />
+          <strong>On this device</strong>
+          <p>
+            Your archive stays in this browser. Download a backup to keep
+            another copy.
+          </p>
+          <Link href="/settings">
+            Manage storage <ArrowRight size={15} />
           </Link>
-          <span className="studio-link">
-            <span className="local-dot" />
-            Local-first · Works offline
+          <span className="product-note">
+            Independent, open-source software.
           </span>
         </div>
       </aside>
       <div className="workspace-main">
-        <header className="workspace-topbar">
-          <Link href="/" className="mobile-brand">
-            <Sprout size={23} />
-            Know Your Parents
-          </Link>
-          <span className="desktop-breadcrumb">
-            Your archive <ChevronRight size={13} /> <span>{title}</span>
-          </span>
-          <div className="topbar-actions">
-            <span className="private-chip">
-              <LockKeyhole size={12} />
-              On your device
-            </span>
-            <Link href="/settings" aria-label="Settings" className="avatar">
-              Y
-            </Link>
-          </div>
-        </header>
         <main id="main-content" tabIndex={-1} className="workspace-content">
           <div className="page-heading">
             <div>
-              <p className="eyebrow">{eyebrow}</p>
               <h1>{title}</h1>
               {description && <p className="page-description">{description}</p>}
             </div>
@@ -126,33 +188,35 @@ export function WorkspaceShell({
           {children}
         </main>
         <footer className="workspace-footnote">
-          <Sprout size={14} />
-          Little moments. A lasting legacy.
-          <Link href="/settings">Export a backup anytime ↗</Link>
+          <HardDrive size={15} />
+          <span>Your family archive. Only on your device.</span>
+          <Link href="/settings">Download a backup</Link>
         </footer>
       </div>
       <nav className="mobile-bottom" aria-label="Mobile archive navigation">
-        {items.slice(0, 3).map(([href, label, Icon]) => (
-          <Link
-            key={href}
-            href={href}
-            className={path === href ? "selected" : ""}
-          >
-            <Icon size={20} />
-            {label === "Your people" ? "People" : label}
-          </Link>
-        ))}
-        <Link className="mobile-add" href="/archive/capture">
-          <Plus size={22} />
-          Capture
-        </Link>
-        <Link href="/archive/ask">
-          <MessageCircle size={20} />
-          Ask
-        </Link>
-        <Link href="/settings">
-          <Settings2 size={20} />
-          Settings
+        {items
+          .filter(([href]) => href !== "/archive/timeline")
+          .map(([href, label, Icon]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? "page" : undefined}
+              className={path === href ? "selected" : ""}
+            >
+              <span>
+                <Icon size={23} />
+              </span>
+              {label === "Ask your archive" ? "Ask" : label}
+            </Link>
+          ))}
+        <Link
+          href="/archive/capture"
+          className={path === "/archive/capture" ? "selected" : ""}
+        >
+          <span>
+            <Plus size={24} />
+          </span>
+          Add
         </Link>
       </nav>
     </div>

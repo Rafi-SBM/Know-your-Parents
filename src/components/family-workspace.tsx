@@ -11,7 +11,9 @@ import {
   Upload,
   FileText,
   Headphones,
-  Image as ImageIcon,
+  Images,
+  HardDrive,
+  Lightbulb,
   Search,
   Pencil,
   Trash2,
@@ -19,12 +21,10 @@ import {
   Check,
   ShieldCheck,
   Quote,
-  Sprout,
   Heart,
   Users,
   BookOpen,
-  CalendarDays,
-  ChevronRight,
+  History,
   Loader2,
   LockKeyhole,
 } from "lucide-react";
@@ -40,6 +40,7 @@ import {
 } from "@/lib/local-store";
 import { validateArchive } from "@/lib/archive-schema";
 import { answerArchiveQuestion } from "@/lib/advisor";
+import { ArchiveIllustration } from "./archive-illustration";
 import { WorkspaceShell } from "./workspace-shell";
 import type {
   FamilyArchive,
@@ -107,9 +108,7 @@ function Empty({
 }) {
   return (
     <div className="empty-state">
-      <span className="empty-symbol">
-        <Sprout size={32} />
-      </span>
+      <ArchiveIllustration />
       <h2>{title}</h2>
       <p>{body}</p>
       {href && (
@@ -228,7 +227,7 @@ export function FamilyWorkspace({
   );
   const [filter, setFilter] = useState(initialPerson);
   const [tag, setTag] = useState(initialTag);
-  const [query, setQuery] = useState(initialQuery);
+  const query = initialQuery;
   const [question, setQuestion] = useState("");
   const [chat, setChat] = useState<
     Array<{ question: string; response: AdvisorResponse }>
@@ -240,37 +239,25 @@ export function FamilyWorkspace({
   );
   const viewed = archive.stories.find((s) => s.id === selectedStory);
   const titles: Record<Page, [string, string]> = {
-    home: [
-      "Every family has a story.",
-      "A little closer to the people who made you.",
-    ],
-    people: [
-      "The people who made you.",
-      "Connect the names, the faces, and the stories between them.",
-    ],
-    memories: [
-      "The moments we keep.",
-      "Their words. Their voices. Always here to return to.",
-    ],
-    timeline: [
-      "A life, in little moments.",
-      "Follow the milestones that connect your family’s generations.",
-    ],
+    home: ["Your archive", "Your family’s stories, saved on this device."],
+    people: ["People", "A place for everyone in your family’s story."],
+    memories: ["Memories", "Browse your stories, recordings, and photographs."],
+    timeline: ["Timeline", "Family milestones, in order."],
     search: [
-      "Find a little piece of home.",
-      "Search names, places, topics, or a question in your own words.",
+      "Search your archive",
+      "Find a memory by name, place, topic, or a few words.",
     ],
     ask: [
-      "Let the stories answer.",
-      "Explore what your family has shared, with a source for every answer.",
+      "Ask your archive",
+      "Find answers in the stories you’ve saved, with links to the originals.",
     ],
     capture: [
-      "Some stories deserve to stay.",
-      "Write it down. Keep their voice. Save a moment for the next generation.",
+      "Add a memory",
+      "Write a story, record a conversation, or attach a file.",
     ],
     settings: [
-      "Yours, for the long run.",
-      "Manage your archive, download a copy, or return to an earlier version.",
+      "Settings & backups",
+      "Manage your archive and keep a copy somewhere safe.",
     ],
   };
   async function mutate(
@@ -355,16 +342,13 @@ export function FamilyWorkspace({
             <img src={mediaUrl(media.url)} alt={media.title} />
           ) : (
             <>
-              <span className="art-lines" />
               {media?.type === "audio" ? (
-                <Headphones size={38} />
+                <Headphones size={42} />
               ) : (
-                <Quote size={37} />
+                <FileText size={30} />
               )}
               <span className="art-caption">
-                {media?.type === "audio"
-                  ? "A VOICE TO REMEMBER"
-                  : "A STORY WORTH KEEPING"}
+                {media?.type === "audio" ? s.title : s.narrative.slice(0, 140)}
               </span>
             </>
           )}
@@ -449,7 +433,7 @@ export function FamilyWorkspace({
         ["home", "memories"].includes(page) ? (
           <Link className="button primary" href="/archive/capture">
             <Plus size={17} />
-            Preserve a memory
+            Add memory
           </Link>
         ) : page === "people" ? (
           <button
@@ -474,89 +458,30 @@ export function FamilyWorkspace({
       {message && <Status error={error}>{message}</Status>}
       {page === "home" && (
         <>
-          <section className="welcome-story">
-            <div className="welcome-copy">
-              <span className="eyebrow">THE BEST TIME TO ASK IS NOW</span>
-              <h2>
-                Before they were your parents,
-                <br />
-                they were <em>people with stories.</em>
-              </h2>
-              <p>
-                Make room for a conversation. The everyday details
-                <br className="desktop-only" /> are often the ones we treasure
-                most.
-              </p>
-              <Link
-                href={
-                  archive.people.length ? "/archive/capture" : "/archive/people"
-                }
-                className="button light"
-              >
-                {archive.people.length
-                  ? "Save a little of their world"
-                  : "Begin with someone you love"}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-            <div className="welcome-art" aria-hidden="true">
-              <div className="keepsake-paper paper-back">
-                <Sprout size={43} />
-                <span>ROOTED IN LOVE</span>
-              </div>
-              <div className="keepsake-paper paper-front">
-                <span className="paper-label">A NOTE FOR THE FUTURE</span>
-                <Quote size={32} />
-                <p>
-                  “Tell me about
-                  <br />
-                  the home you
-                  <br />
-                  grew up in.”
-                </p>
-                <span className="paper-signature">
-                  a good place to begin ↗
-                </span>
-              </div>
-              <span className="art-star">✳</span>
-            </div>
-          </section>
-          <div className="archive-stats">
+          <div className="archive-summary" aria-label="Archive summary">
             <Link href="/archive/people">
-              <span className="stat-icon">
-                <Users size={23} />
-              </span>
-              <div>
-                <strong>{archive.people.length}</strong>
-                <span>People, connected</span>
-              </div>
-              <ChevronRight size={17} />
+              <Users size={19} />
+              <strong>{archive.people.length}</strong>{" "}
+              {archive.people.length === 1 ? "person" : "people"}
             </Link>
             <Link href="/archive/memories">
-              <span className="stat-icon peach">
-                <BookOpen size={23} />
-              </span>
-              <div>
-                <strong>{archive.stories.length}</strong>
-                <span>Memories, preserved</span>
-              </div>
-              <ChevronRight size={17} />
+              <Images size={19} />
+              <strong>{archive.stories.length}</strong>{" "}
+              {archive.stories.length === 1 ? "memory" : "memories"}
             </Link>
             <Link href="/archive/timeline">
-              <span className="stat-icon sage">
-                <CalendarDays size={23} />
-              </span>
-              <div>
-                <strong>{archive.events.length}</strong>
-                <span>Milestones, remembered</span>
-              </div>
-              <ChevronRight size={17} />
+              <History size={19} />
+              <strong>{archive.events.length}</strong>{" "}
+              {archive.events.length === 1 ? "milestone" : "milestones"}
             </Link>
+            <span>
+              <HardDrive size={17} />
+              Stored locally
+            </span>
           </div>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">A GROWING COLLECTION</p>
-              <h2>Recently tucked away</h2>
+              <h2>Recent memories</h2>
             </div>
             <Link href="/archive/memories">
               All memories <ArrowRight size={16} />
@@ -568,33 +493,45 @@ export function FamilyWorkspace({
             </div>
           ) : (
             <Empty
-              title="The first page is yours to write."
-              body="Start with a family member, then preserve a memory in their own words."
+              title="Your first memory starts here"
+              body="Add a person, then write a story or save a recording, photo, or note."
               href={
                 archive.people.length ? "/archive/capture" : "/archive/people"
               }
               label={
                 archive.people.length
-                  ? "Preserve your first memory"
+                  ? "Add your first memory"
                   : "Add your first person"
               }
             />
           )}
-          <section className="question-spotlight">
-            <div className="spotlight-icon">
-              <MessageIcon />
+          <section className="conversation-ideas">
+            <div className="section-heading">
+              <h2>
+                <Lightbulb size={21} />
+                Conversation starters
+              </h2>
+              <span>Something to ask next time</span>
             </div>
-            <div>
-              <p className="eyebrow">A QUESTION FOR YOUR NEXT CONVERSATION</p>
-              <h2>“What’s something you wish you’d asked your parents?”</h2>
-              <p>Sometimes, one small question opens a whole new chapter.</p>
+            <div className="question-grid">
+              {[
+                ["Childhood", "What did you do after school?"],
+                ["Family traditions", "Which family tradition should we keep?"],
+                ["Life lessons", "What did your parents teach you?"],
+              ].map(([topic, question]) => (
+                <Link
+                  key={question}
+                  href={`/archive/capture?prompt=${encodeURIComponent(question)}`}
+                  className="question-card"
+                >
+                  <span>{topic}</span>
+                  <h3>{question}</h3>
+                  <span className="question-action">
+                    Use question <ArrowRight size={17} />
+                  </span>
+                </Link>
+              ))}
             </div>
-            <Link
-              href="/archive/capture?prompt=What%E2%80%99s%20something%20you%20wish%20you%E2%80%99d%20asked%20your%20parents%3F"
-              className="button secondary"
-            >
-              Start here <ArrowRight size={16} />
-            </Link>
           </section>
         </>
       )}
@@ -602,8 +539,8 @@ export function FamilyWorkspace({
         <>
           {!archive.people.length ? (
             <Empty
-              title="Who does your story begin with?"
-              body="Add a parent, grandparent, sibling, or someone who feels like family."
+              title="Add the people in your stories"
+              body="Create a profile for a parent, grandparent, or anyone you want to remember."
             />
           ) : (
             <div className="people-grid">
@@ -628,7 +565,7 @@ export function FamilyWorkspace({
                   <p className="muted">
                     {p.birthDate
                       ? `Born ${date(p.birthDate)}`
-                      : "A life worth knowing"}
+                      : "Birthday not added"}
                     {p.birthPlace ? ` · ${p.birthPlace}` : ""}
                   </p>
                   {!p.isLiving && (
@@ -636,7 +573,7 @@ export function FamilyWorkspace({
                   )}
                   <p className="person-bio">
                     {p.biography ||
-                      "There’s so much more to their story. Start a conversation."}
+                      "Add a short biography from this person’s profile."}
                   </p>
                   <div className="person-relations">
                     {p.parentIds.length > 0 && (
@@ -666,7 +603,9 @@ export function FamilyWorkspace({
                   </div>
                   <div className="person-card-footer">
                     <Link href={`/archive/memories?personId=${p.id}`}>
-                      {p.storyIds.length} memories <ArrowRight size={14} />
+                      {p.storyIds.length}{" "}
+                      {p.storyIds.length === 1 ? "memory" : "memories"}{" "}
+                      <ArrowRight size={14} />
                     </Link>
                     <button
                       className="icon-button danger"
@@ -683,8 +622,8 @@ export function FamilyWorkspace({
           )}
           <div className="gentle-note">
             <Heart size={18} />
-            Family is more than a family tree. Add everyone whose story belongs
-            here.
+            Connect family profiles by adding parents, children, or a partner
+            when you edit a person.
           </div>
         </>
       )}
@@ -722,16 +661,16 @@ export function FamilyWorkspace({
             <Empty
               title={
                 archive.stories.length
-                  ? "No memories in this chapter yet."
-                  : "A little collection of everything that matters."
+                  ? "No matching memories"
+                  : "No memories yet"
               }
               body={
                 archive.stories.length
                   ? "Try another topic or family member."
-                  : "Preserve a story, a voice recording, a photo, or a handwritten note."
+                  : "Write a story or add an audio recording, photo, or document."
               }
               href="/archive/capture"
-              label="Preserve a memory"
+              label="Add memory"
             />
           )}
         </>
@@ -745,22 +684,6 @@ export function FamilyWorkspace({
       )}
       {page === "search" && (
         <>
-          <form
-            className="search-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              router.replace(`/archive/search?q=${encodeURIComponent(query)}`);
-            }}
-          >
-            <Search size={22} />
-            <input
-              aria-label="Search your family archive"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="A place, a person, a little detail you remember…"
-            />
-            <button className="button primary">Search</button>
-          </form>
           <PersonSelect
             people={archive.people}
             value={filter}
@@ -796,20 +719,22 @@ export function FamilyWorkspace({
                 </div>
               ) : (
                 <Empty
-                  title="That story hasn’t been told here yet."
+                  title="No matching stories"
                   body="Try a name, a shorter phrase, a place, or a topic from your archive."
                 />
               )}
             </>
           ) : (
             <div className="search-suggestions">
-              <p className="muted">A few places to begin</p>
+              <p className="muted">Try a topic</p>
               {["childhood", "family traditions", "school", "first job"].map(
                 (q) => (
                   <button
                     key={q}
                     className="filter-pill"
-                    onClick={() => setQuery(q)}
+                    onClick={() =>
+                      router.push(`/archive/search?q=${encodeURIComponent(q)}`)
+                    }
                   >
                     {q}
                     <ArrowRight size={13} />
@@ -825,9 +750,9 @@ export function FamilyWorkspace({
           <div className="conversation">
             <div className="assistant-intro">
               <span className="assistant-icon">
-                <Sprout size={27} />
+                <MessageIcon />
               </span>
-              <h2>A conversation with your family’s stories.</h2>
+              <h2>What would you like to know?</h2>
               <p>
                 I look through the memories you’ve saved and bring back their
                 own words. When a story isn’t here, I’ll tell you.
@@ -898,8 +823,8 @@ export function FamilyWorkspace({
             </form>
           </div>
           <aside className="ask-aside">
-            <span className="eyebrow">FOLLOW YOUR CURIOSITY</span>
-            <h3>A few things to ask</h3>
+            <span className="eyebrow">Suggestions</span>
+            <h3>Try a question</h3>
             {[
               "What was childhood like?",
               "What family traditions should we keep?",
@@ -938,9 +863,7 @@ export function FamilyWorkspace({
       )}
       {personEditor !== undefined && (
         <Modal
-          title={
-            personEditor ? "A little more about them" : "Add someone you love"
-          }
+          title={personEditor ? "Edit person" : "Add person"}
           close={() => setPersonEditor(undefined)}
         >
           <PersonForm
@@ -955,7 +878,7 @@ export function FamilyWorkspace({
         </Modal>
       )}
       {viewed && (
-        <Modal title="A memory, kept close" close={() => setSelectedStory("")}>
+        <Modal title="Memory details" close={() => setSelectedStory("")}>
           <article className="story-detail">
             <p className="eyebrow">
               {name(peopleById.get(viewed.personId))} ·{" "}
@@ -1142,7 +1065,7 @@ function PersonForm({
         <input
           value={p.birthPlace || ""}
           onChange={(e) => field("birthPlace", e.target.value)}
-          placeholder="A village, a city, a place called home"
+          placeholder="City, town, or village"
         />
       </label>
       <label className="field">
@@ -1151,7 +1074,7 @@ function PersonForm({
           rows={3}
           value={p.biography || ""}
           onChange={(e) => field("biography", e.target.value)}
-          placeholder="The things that make them, them."
+          placeholder="Add a short biography"
         />
       </label>
       <label className="checkbox-label">
@@ -1368,7 +1291,7 @@ function EventForm({
           rows={3}
           value={v.description}
           onChange={(e) => setV({ ...v, description: e.target.value })}
-          placeholder="A new beginning, a big achievement, an ordinary wonderful day…"
+          placeholder="Describe the milestone"
         />
       </label>
       <label className="field">
@@ -1506,18 +1429,15 @@ function Capture({
         <span className="saved-check">
           <Check size={35} />
         </span>
-        <p className="eyebrow">ONE MORE STORY, KEPT FOREVER</p>
-        <h2>
-          A little piece of them.
-          <br />A lasting part of your family.
-        </h2>
+        <p className="eyebrow">Saved on this device</p>
+        <h2>Memory saved</h2>
         <p>Your memory and any attachment have been saved on this device.</p>
         <div className="form-actions">
           <Link
             className="button primary"
             href={`/archive/memories?storyId=${savedId}`}
           >
-            See your memory <ArrowRight size={17} />
+            View memory <ArrowRight size={17} />
           </Link>
           <button
             className="button secondary"
@@ -1526,7 +1446,7 @@ function Capture({
               setFile(null);
             }}
           >
-            Preserve another
+            Add another memory
           </button>
         </div>
       </div>
@@ -1534,8 +1454,8 @@ function Capture({
   if (!archive.people.length)
     return (
       <Empty
-        title="Every story belongs to someone."
-        body="Add a family member first, so their memories have a place to call home."
+        title="Add a person first"
+        body="Create a family member’s profile before adding their memories."
         href="/archive/people"
         label="Add your first person"
       />
@@ -1549,25 +1469,24 @@ function Capture({
             {prompt}
           </blockquote>
         )}
-        <span className="eyebrow">01 / THE PERSON & THE MOMENT</span>
+        <span className="eyebrow">Memory details</span>
         <PersonSelect
           people={archive.people}
           value={personId}
           onChange={setPersonId}
-          label="Whose story are we keeping?"
+          label="Who is this memory about?"
         />
         <label className="field">
-          Give this memory a title
+          Title
           <input
             name="title"
             required
             maxLength={500}
-            placeholder="The summer we always talk about…"
+            placeholder="Add a title"
           />
         </label>
         <label className="field">
-          Tell the story{" "}
-          <span className="optional">or add an attachment below</span>
+          Story <span className="optional">or add an attachment below</span>
           <textarea
             name="narrative"
             rows={7}
@@ -1575,13 +1494,11 @@ function Capture({
             placeholder={
               prompt
                 ? `Ask: “${prompt}”\n\nKeep their answer here, in their own words…`
-                : "Write it just as they told it. The little details, the laughter, the things only they would say…"
+                : "Write the memory in your own words, or add a transcript."
             }
           />
         </label>
-        <span className="eyebrow capture-step">
-          02 / KEEP A LITTLE MORE OF IT
-        </span>
+        <span className="eyebrow capture-step">Attachments</span>
         <div className="capture-tools">
           <button
             type="button"
@@ -1593,11 +1510,9 @@ function Capture({
             <strong>
               {recording
                 ? `Stop · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-                : "Record their voice"}
+                : "Record audio"}
             </strong>
-            <span>
-              {recording ? "Recording…" : "A voice you can return to"}
-            </span>
+            <span>{recording ? "Recording…" : "Use your microphone"}</span>
           </button>
           <button
             type="button"
@@ -1606,7 +1521,7 @@ function Capture({
             className="capture-tool"
           >
             <Upload size={22} />
-            <strong>Bring a memory in</strong>
+            <strong>Add a file</strong>
             <span>Photo, audio, video, or text · 25 MB</span>
           </button>
           <input
@@ -1683,18 +1598,18 @@ function Capture({
           className="button primary capture-submit"
         >
           {busy ? <Loader2 size={17} className="spin" /> : <Check size={17} />}{" "}
-          {busy ? "Preserving your memory…" : "Preserve this memory"}
+          {busy ? "Saving memory…" : "Save memory"}
         </button>
       </form>
       <aside className="capture-aside">
-        <span className="eyebrow">THERE’S NO PERFECT WAY TO BEGIN</span>
-        <h2>A memory doesn’t have to be a milestone.</h2>
+        <Lightbulb size={28} />
+        <h2>Need an idea?</h2>
         <p>
-          The smell of their kitchen. Their first bicycle. A song they always
-          hummed. The ordinary things become extraordinary with time.
+          Ask one question and give them time to answer. Everyday details often
+          make the best stories.
         </p>
         <div className="prompt-stack">
-          <h3>A little inspiration</h3>
+          <h3>Questions to try</h3>
           {[
             "What did Sundays look like growing up?",
             "Who taught you something you still carry?",
@@ -1704,8 +1619,7 @@ function Capture({
           ))}
         </div>
         <span className="aside-signoff">
-          <Heart size={16} />
-          Let the conversation wander.
+          <Heart size={16} />A short conversation is a good start.
         </span>
       </aside>
     </div>
@@ -1830,7 +1744,7 @@ function Timeline({
         </div>
       ) : (
         <Empty
-          title="Every life has its turning points."
+          title="No milestones yet"
           body="Add a birthday to a person’s profile, preserve a dated story, or add your first milestone."
         />
       )}
@@ -1930,8 +1844,8 @@ function Settings({
   return (
     <div className="settings-grid">
       <section className="panel">
-        <span className="eyebrow">MAKE IT YOURS</span>
-        <h2>Your family archive</h2>
+        <span className="eyebrow">General</span>
+        <h2>Archive name</h2>
         <form
           className="editor-form"
           onSubmit={async (e) => {
@@ -1971,8 +1885,8 @@ function Settings({
         </details>
       </section>
       <section className="panel">
-        <span className="eyebrow">TAKE YOUR STORIES WITH YOU</span>
-        <h2>A copy, for safekeeping.</h2>
+        <span className="eyebrow">Export</span>
+        <h2>Download your archive</h2>
         <p className="muted">
           Download an open JSON archive with your attachments included. CSV
           gives you a spreadsheet of your records.
@@ -2021,8 +1935,8 @@ function Settings({
         </p>
       </section>
       <section className="panel">
-        <span className="eyebrow">PICK UP WHERE YOU LEFT OFF</span>
-        <h2>Bring an archive home.</h2>
+        <span className="eyebrow">Import</span>
+        <h2>Import an archive</h2>
         <p className="muted">
           Restore from an exported JSON file. You’ll review its contents before
           replacing anything.
@@ -2071,7 +1985,7 @@ function Settings({
         )}
       </section>
       <section className="panel">
-        <span className="eyebrow">A WAY BACK</span>
+        <span className="eyebrow">Backups</span>
         <h2>
           Earlier versions <span className="count">{backups.length}</span>
         </h2>
@@ -2111,7 +2025,7 @@ function Settings({
       <section className="panel privacy-panel">
         <LockKeyhole size={27} />
         <div>
-          <h2>Private, and always yours.</h2>
+          <h2>Your data stays on this device</h2>
           <p>
             Your records, recordings, and backups stay in this browser’s local
             database. Nothing is uploaded. Clearing browser data removes them,
