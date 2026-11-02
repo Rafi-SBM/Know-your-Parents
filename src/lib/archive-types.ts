@@ -67,6 +67,7 @@ export interface LifeEvent {
 }
 
 export interface Story {
+  favourites?: FavouriteMoment[];
   interview?: { sessionId: string; topic: string; questionId: string };
   id: string;
   personId: string;
@@ -78,6 +79,15 @@ export interface Story {
   privacy: PrivacyLevel;
   mediaIds: string[];
   sourceIds: string[];
+}
+export interface FavouriteMoment {
+  id: string;
+  quote: string;
+  note?: string;
+  mediaId?: string;
+  start?: number;
+  end?: number;
+  createdAt: string;
 }
 
 export interface Person {

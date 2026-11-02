@@ -5,7 +5,14 @@ import { FamilyTreeWorkspace } from "./family-tree-workspace";
 import { PhotoStoriesWorkspace } from "./photo-stories-workspace";
 import { TranscriptionWorkspace } from "./transcription-workspace";
 import { FamilyBookWorkspace } from "./family-book-workspace";
+import { FavouritesWorkspace } from "./favourites-workspace";
 export const FEATURE_PAGES = {
+  "/archive/favourites": {
+    title: "Favourite moments",
+    description:
+      "Quotes and short recordings to keep close, and include in your family book.",
+    component: FavouritesWorkspace,
+  },
   "/archive/book": {
     title: "Family book",
     description:

@@ -48,6 +48,7 @@ import { ArchiveWelcome } from "./landing-page";
 import { BackupPanel } from "./backup-panel";
 import { ParentModeSettings } from "./accessibility-controls";
 import { TranscriptMatches, SavedTranscript } from "./moment-player";
+import { FavouriteEditor } from "./favourites-workspace";
 import { usePreference } from "@/lib/device-preferences";
 import type {
   FamilyArchive,
@@ -934,6 +935,7 @@ export function FamilyWorkspace({
             </p>
             <h2>{viewed.title}</h2>
             <div className="story-narrative">{viewed.narrative}</div>
+            <FavouriteEditor story={viewed} archive={archive} />
             {archive.media
               .filter((m) => viewed.mediaIds.includes(m.id))
               .map((m) => (
@@ -945,7 +947,7 @@ export function FamilyWorkspace({
                   ) : m.type === "video" ? (
                     <video controls preload="metadata" src={mediaUrl(m.url)} />
                   ) : null}
-                  <SavedTranscript media={m} />
+                  <SavedTranscript media={m} storyId={viewed.id} />
                   <a
                     href={mediaUrl(m.url)}
                     download={m.title}

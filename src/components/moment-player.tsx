@@ -4,6 +4,7 @@ import type { FamilyArchive, MediaAsset } from "@/lib/archive-types";
 import { mediaUrl } from "@/lib/local-store";
 import { findTranscriptMatches } from "@/lib/timed-text";
 import { speechTime } from "@/lib/audio";
+import { QuickFavourite } from "./quick-favourite";
 export function MomentPlayer({
   media,
   start,
@@ -159,7 +160,13 @@ export function TranscriptMatches({
     </section>
   );
 }
-export function SavedTranscript({ media }: { media: MediaAsset }) {
+export function SavedTranscript({
+  media,
+  storyId,
+}: {
+  media: MediaAsset;
+  storyId: string;
+}) {
   const [selected, setSelected] = useState<{
     index: number;
     requestId: number;
@@ -171,17 +178,25 @@ export function SavedTranscript({ media }: { media: MediaAsset }) {
     <details className="saved-transcript">
       <summary>Transcript with playback times</summary>
       {segments.map((segment, index) => (
-        <button
-          className="timed-match"
-          key={segment.id}
-          onClick={() =>
-            setSelected({ index, requestId: (selected?.requestId || 0) + 1 })
-          }
-        >
-          <Play size={16} />
-          <bdi>{speechTime(segment.start)}</bdi>
-          <span>{segment.text}</span>
-        </button>
+        <div key={segment.id}>
+          <button
+            className="timed-match"
+            onClick={() =>
+              setSelected({ index, requestId: (selected?.requestId || 0) + 1 })
+            }
+          >
+            <Play size={16} />
+            <bdi>{speechTime(segment.start)}</bdi>
+            <span>{segment.text}</span>
+          </button>
+          <QuickFavourite
+            storyId={storyId}
+            mediaId={media.id}
+            quote={segment.text}
+            start={segment.start}
+            end={segment.end}
+          />
+        </div>
       ))}
       {segment && (
         <MomentPlayer

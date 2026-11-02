@@ -88,6 +88,20 @@ const archiveShape = z.object({
       z.object({
         id,
         personId: id,
+        favourites: z
+          .array(
+            z.object({
+              id,
+              quote: z.string().max(2000),
+              note: z.string().max(2000).optional(),
+              mediaId: id.optional(),
+              start: z.number().finite().min(0).max(86400).optional(),
+              end: z.number().finite().min(0).max(86400).optional(),
+              createdAt: date,
+            }),
+          )
+          .max(1000)
+          .optional(),
         interview: z
           .object({ sessionId: id, topic: text, questionId: id })
           .optional(),
@@ -221,6 +235,7 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
   const mediaIds = new Set<string>();
   const eventIds = new Set<string>();
   const sourceIds = new Set<string>();
+  const favouriteIds = new Set<string>();
 
   for (const person of archive.people) {
     if (!person.id.trim()) {
@@ -261,6 +276,29 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
     }
 
     storyIds.add(story.id);
+    for (const favourite of story.favourites || []) {
+      if (favouriteIds.has(favourite.id))
+        errors.push("Duplicate favourite moment id.");
+      favouriteIds.add(favourite.id);
+      if (!favourite.quote.trim() && !favourite.mediaId)
+        errors.push("A favourite needs a quote or an audio clip.");
+      if (favourite.mediaId) {
+        const media = archive.media.find((m) => m.id === favourite.mediaId);
+        if (
+          !story.mediaIds.includes(favourite.mediaId) ||
+          !media ||
+          !["audio", "video"].includes(media.type) ||
+          favourite.start === undefined ||
+          favourite.end === undefined ||
+          favourite.end <= favourite.start ||
+          favourite.end - favourite.start > 180
+        )
+          errors.push(
+            "A favourite clip must belong to its story and last up to three minutes.",
+          );
+      } else if (favourite.start !== undefined || favourite.end !== undefined)
+        errors.push("A clip range needs a recording.");
+    }
 
     if (!personIds.has(story.personId)) {
       errors.push(

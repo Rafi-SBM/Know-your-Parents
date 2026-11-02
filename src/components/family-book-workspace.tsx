@@ -8,7 +8,9 @@ import {
   BOOK_CSS,
   type BookOptions,
 } from "@/lib/family-book";
-import { db, mediaUrl, downloadFile } from "@/lib/local-store";
+import { db, mediaUrl, downloadFile, blobToDataUrl } from "@/lib/local-store";
+import { createAudioClip } from "@/lib/audio-clip";
+import { speechTime } from "@/lib/audio";
 import { photoDate } from "@/lib/photos";
 export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
   const [options, setOptions] = useState<BookOptions>({
@@ -18,6 +20,9 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
     storyIds: archive.stories.map((s) => s.id),
     includePhotos: true,
     includeTimeline: true,
+    favouriteIds: archive.stories.flatMap((story) =>
+      (story.favourites || []).map((f) => f.id),
+    ),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,12 +34,12 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
   const eligible = archive.stories.filter((s) =>
     options.personIds.includes(s.personId),
   );
-  function toggle(key: "personIds" | "storyIds", id: string) {
+  function toggle(key: "personIds" | "storyIds" | "favouriteIds", id: string) {
     setOptions((o) => ({
       ...o,
-      [key]: o[key].includes(id)
-        ? o[key].filter((x) => x !== id)
-        : [...o[key], id],
+      [key]: (o[key] || []).includes(id)
+        ? (o[key] || []).filter((x) => x !== id)
+        : [...(o[key] || []), id],
     }));
   }
   async function download() {
@@ -56,6 +61,23 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               images[photo.id] =
                 `data:${file.blob.type};base64,${btoa(binary)}`;
             }
+      for (const chapter of chapters)
+        for (const { favourite } of chapter.highlights) {
+          if (
+            !favourite.mediaId ||
+            favourite.start === undefined ||
+            favourite.end === undefined
+          )
+            continue;
+          const media = archive.media.find((m) => m.id === favourite.mediaId);
+          const file = media
+            ? await db.files.get(media.url.slice(12))
+            : undefined;
+          if (!file) throw new Error("A favourite recording is missing.");
+          images[`clip:${favourite.id}`] = await blobToDataUrl(
+            await createAudioClip(file.blob, favourite.start, favourite.end),
+          );
+        }
       downloadFile(
         buildBookHtml(archive, options, images),
         `${options.title.replace(/[^a-z0-9_-]/gi, "-") || "family-book"}.html`,
@@ -185,6 +207,35 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               <p className="tiny-muted">No memories for the selected people.</p>
             )}
           </fieldset>
+          <fieldset className="book-selection">
+            <legend>Favourite moments</legend>
+            <div className="book-story-selection">
+              {archive.stories
+                .filter((story) => options.personIds.includes(story.personId))
+                .flatMap((story) =>
+                  (story.favourites || []).map((favourite) => (
+                    <label className="checkbox-label" key={favourite.id}>
+                      <input
+                        type="checkbox"
+                        checked={
+                          options.favouriteIds?.includes(favourite.id) || false
+                        }
+                        onChange={() => toggle("favouriteIds", favourite.id)}
+                      />
+                      <span>
+                        {favourite.quote || "Audio highlight"}
+                        <small>{story.title}</small>
+                      </span>
+                    </label>
+                  )),
+                )}
+            </div>
+            <p className="tiny-muted">
+              Choose highlights independently of full memories. Audio clips play
+              in the downloaded HTML book; printed copies show the quote and
+              recording times.
+            </p>
+          </fieldset>
           <label className="checkbox-label">
             <input
               type="checkbox"
@@ -206,8 +257,8 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             Include family milestones
           </label>
           <p className="tiny-muted">
-            Only selected people and memories appear in the book. Audio and
-            video remain in the archive.
+            Only selected people, memories, and highlights appear in the book.
+            Original recordings remain in the archive.
           </p>
           <button
             className="button primary"
@@ -226,8 +277,9 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             {busy ? "Preparing book…" : "Download printable book"}
           </button>
           <p className="tiny-muted">
-            The downloaded HTML book includes its photos and opens offline. Use
-            your browser’s Print command to save it as a PDF.
+            The downloaded HTML book includes its photos and selected short
+            audio clips, and opens offline. Use your browser’s Print command to
+            save it as a PDF.
           </p>
           {error && (
             <p className="status-message error" role="alert">
@@ -253,7 +305,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               {chapters.length} people · {storyCount} memories
             </span>
           </section>
-          {chapters.map(({ person, stories, events }) => (
+          {chapters.map(({ person, stories, events, highlights }) => (
             <section className="book-chapter" key={person.id}>
               <header className="book-chapter-heading">
                 <h2>
@@ -306,6 +358,33 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                     ))}
                 </article>
               ))}
+              {highlights.length > 0 && (
+                <section className="book-highlights">
+                  <h3>Favourite moments</h3>
+                  {highlights.map(({ story, favourite }) => (
+                    <aside className="book-highlight" key={favourite.id}>
+                      <span className="book-story-meta">
+                        Favourite moment · {story.title}
+                      </span>
+                      {favourite.quote && (
+                        <blockquote>{favourite.quote}</blockquote>
+                      )}
+                      {favourite.note && <p>{favourite.note}</p>}
+                      {favourite.mediaId &&
+                        favourite.start !== undefined &&
+                        favourite.end !== undefined && (
+                          <p className="book-story-meta">
+                            Audio highlight ·{" "}
+                            <bdi>
+                              {speechTime(favourite.start)}–
+                              {speechTime(favourite.end)}
+                            </bdi>
+                          </p>
+                        )}
+                    </aside>
+                  ))}
+                </section>
+              )}
               {events.length > 0 && (
                 <section className="book-events">
                   <h3>Milestones</h3>

@@ -6,6 +6,7 @@ import { ParentModeToggle } from "./accessibility-controls";
 import { usePreference } from "@/lib/device-preferences";
 import {
   BookOpen,
+  Bookmark,
   BookCopy,
   Network,
   Mic,
@@ -27,6 +28,7 @@ import {
 const items = [
   ["/archive", "Overview", BookOpen],
   ["/archive/memories", "Memories", Images],
+  ["/archive/favourites", "Favourites", Bookmark],
   ["/archive/photos", "Photo stories", Camera],
   ["/archive/people", "People", Users],
   ["/archive/tree", "Family tree", Network],
