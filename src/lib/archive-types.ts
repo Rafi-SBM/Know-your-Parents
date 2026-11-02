@@ -34,6 +34,7 @@ export interface SourceCitation {
 }
 
 export interface MediaAsset {
+  transcript?: MediaTranscript;
   photo?: PhotoDetails;
   id: string;
   title: string;
@@ -41,6 +42,18 @@ export interface MediaAsset {
   url: string;
   capturedAt?: string;
   notes?: string;
+}
+export interface TranscriptSegment {
+  id: string;
+  text: string;
+  start: number;
+  end: number | null;
+}
+export interface MediaTranscript {
+  text: string;
+  language: string;
+  segments: TranscriptSegment[];
+  createdAt: string;
 }
 
 export interface LifeEvent {

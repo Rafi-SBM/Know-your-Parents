@@ -131,6 +131,23 @@ const archiveShape = z.object({
         id,
         title: z.string().trim().min(1).max(500),
         type: z.enum(["photo", "audio", "video", "document"]),
+        transcript: z
+          .object({
+            text: z.string().trim().min(1).max(100000),
+            language: z.string().max(100),
+            createdAt: date,
+            segments: z
+              .array(
+                z.object({
+                  id,
+                  text: z.string().trim().min(1).max(10000),
+                  start: z.number().finite().min(0).max(86400),
+                  end: z.number().finite().min(0).max(86400).nullable(),
+                }),
+              )
+              .max(10000),
+          })
+          .optional(),
         photo: z
           .object({
             takenAt: z
@@ -270,6 +287,22 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
     }
 
     mediaIds.add(mediaItem.id);
+    if (mediaItem.transcript) {
+      if (!["audio", "video"].includes(mediaItem.type))
+        errors.push("A timed transcript must belong to audio or video.");
+      let previous = -1;
+      const segmentIds = new Set<string>();
+      for (const segment of mediaItem.transcript.segments) {
+        if (
+          segment.start < previous ||
+          (segment.end !== null && segment.end <= segment.start) ||
+          segmentIds.has(segment.id)
+        )
+          errors.push("Transcript timings or identifiers are invalid.");
+        previous = segment.start;
+        segmentIds.add(segment.id);
+      }
+    }
     if (mediaItem.photo) {
       if (mediaItem.type !== "photo")
         errors.push("Photo details must belong to a photograph.");

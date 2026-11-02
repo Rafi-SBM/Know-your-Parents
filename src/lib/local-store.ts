@@ -7,6 +7,7 @@ import type {
   Story,
   LifeEvent,
   BackupSnapshot,
+  MediaTranscript,
 } from "./archive-types";
 
 type ArchiveRecord = { id: string; archive: FamilyArchive; hash: string };
@@ -288,7 +289,7 @@ export async function mutateArchive(
     );
   return saveArchive(archive, expectedVersion);
 }
-export async function saveMemory(form: FormData) {
+export async function saveMemory(form: FormData, transcript?: MediaTranscript) {
   const { archive } = await readArchive();
   const person = archive.people.find((p) => p.id === form.get("personId"));
   if (!person) throw new Error("Please choose a family member.");
@@ -319,6 +320,7 @@ export async function saveMemory(form: FormData) {
             : "document",
       url: sourceUrl,
       capturedAt: new Date().toISOString(),
+      ...(transcript ? { transcript } : {}),
     });
     if (
       !narrative &&

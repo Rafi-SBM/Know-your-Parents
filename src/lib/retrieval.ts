@@ -63,7 +63,8 @@ const queryAliases: Record<string, string> = {
 function tokenize(input: string): string[] {
   return input
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .normalize("NFKC")
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 2 && !stopWords.has(token));
@@ -201,7 +202,11 @@ export function queryArchiveMemories(
     .map((story) => {
       const person = peopleById.get(story.personId);
       const titleTerms = tokenize(story.title);
-      const narrativeTerms = tokenize(story.narrative);
+      const timedText = archive.media
+        .filter((m) => story.mediaIds.includes(m.id))
+        .map((m) => m.transcript?.text || "")
+        .join(" ");
+      const narrativeTerms = tokenize(`${story.narrative} ${timedText}`);
       const tagTerms = story.tags.map((tag) => tag.toLowerCase());
       const identityTerms = tokenize(
         person

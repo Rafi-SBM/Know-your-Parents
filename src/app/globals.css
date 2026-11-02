@@ -3536,3 +3536,6 @@ button.tag:hover {
 @media print{.parent-mode-toggle,.backup-reminder,.parent-home-actions{display:none!important}}
 .interview-notes summary[hidden]{display:none}
 @media(min-width:1001px) and (max-width:1100px){.parent-mode .interview-session .voice-recorder{inset-inline-start:272px}}
+
+.search-result-summary{display:block;width:100%;text-align:start;padding:0}.timed-search-matches{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.timed-match{display:flex;gap:12px;align-items:flex-start;padding:13px 10px;border-radius:10px;width:100%;text-align:start;color:#214b83;font-size:14px;line-height:1.7}.timed-match:hover{background:#edf4ff}.timed-match>bdi{font-size:12px;white-space:nowrap;padding-top:2px}.timed-match>svg{margin-top:5px}.timed-match>span{flex:1;min-width:0;overflow-wrap:anywhere}.moment-player{margin:16px 0;padding:16px;background:#f0f5fc;border-radius:14px}.moment-player :is(audio,video){width:100%;display:block}.moment-player p{margin-top:8px}.saved-transcript{margin:18px 0}.saved-transcript summary{font-weight:500;color:var(--primary);cursor:pointer;padding-block:12px}.transcript-segments .field{flex:1;min-width:0}.transcript-segments textarea{width:100%}.parent-mode .timed-match{font-size:20px;gap:16px;padding:18px 10px}

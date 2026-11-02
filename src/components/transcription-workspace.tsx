@@ -11,6 +11,7 @@ import {
 import type { FamilyArchive } from "@/lib/archive-types";
 import { db, saveMemory } from "@/lib/local-store";
 import { appendTranscript } from "@/lib/transcripts";
+import { reviewedTranscript } from "@/lib/timed-text";
 import { decodeForSpeech, speechTime } from "@/lib/audio";
 import {
   SPEECH_CACHE,
@@ -71,6 +72,7 @@ export function TranscriptionWorkspace({
     setSegments([]);
     setError("");
     if (file) {
+      setTarget("");
       setBlob(file);
       setTitle(file.name.replace(/\.[^.]+$/, ""));
       return;
@@ -191,7 +193,10 @@ export function TranscriptionWorkspace({
     setError("");
     try {
       if (target) {
-        const s = await appendTranscript(target, text);
+        const s = await appendTranscript(target, text, {
+          mediaId: selected,
+          transcript: reviewedTranscript(text, segments, language),
+        });
         router.refresh();
         router.push(`/archive/memories?storyId=${s.id}`);
       } else {
@@ -202,7 +207,10 @@ export function TranscriptionWorkspace({
         form.set("narrative", text);
         form.set("tags", "transcribed");
         form.set("file", file);
-        const s = await saveMemory(form);
+        const s = await saveMemory(
+          form,
+          reviewedTranscript(text, segments, language),
+        );
         router.refresh();
         router.push(`/archive/memories?storyId=${s.id}`);
       }
@@ -364,18 +372,23 @@ export function TranscriptionWorkspace({
             Automatic transcripts can contain errors. Edit names, dates, and
             wording before saving.
           </p>
-          <label className="field">
-            Transcript
-            <textarea
-              rows={12}
-              maxLength={90000}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </label>
+          {!segments.length && (
+            <label className="field">
+              Transcript
+              <textarea
+                rows={12}
+                maxLength={90000}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+              />
+            </label>
+          )}
           {segments.length > 0 && (
-            <details>
-              <summary>Recognized segments</summary>
+            <div>
+              <p className="tiny-muted">
+                Edit each sentence below. Its playback time stays linked to the
+                recording.
+              </p>
               <div className="transcript-segments">
                 {segments.map((s, i) => (
                   <div key={i}>
@@ -385,11 +398,32 @@ export function TranscriptionWorkspace({
                         ? `–${speechTime(s.timestamp[1])}`
                         : ""}
                     </span>
-                    <p>{s.text}</p>
+                    <label className="field">
+                      Transcript sentence {i + 1}
+                      <textarea
+                        rows={2}
+                        maxLength={10000}
+                        value={s.text}
+                        onChange={(event) => {
+                          const next = segments.map((segment, index) =>
+                            index === i
+                              ? { ...segment, text: event.target.value }
+                              : segment,
+                          );
+                          setSegments(next);
+                          setText(
+                            next
+                              .map((segment) => segment.text.trim())
+                              .filter(Boolean)
+                              .join(" "),
+                          );
+                        }}
+                      />
+                    </label>
                   </div>
                 ))}
               </div>
-            </details>
+            </div>
           )}
           {target ? (
             <p className="tiny-muted">

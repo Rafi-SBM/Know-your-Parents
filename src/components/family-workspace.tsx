@@ -47,6 +47,7 @@ import { WorkspaceShell } from "./workspace-shell";
 import { ArchiveWelcome } from "./landing-page";
 import { BackupPanel } from "./backup-panel";
 import { ParentModeSettings } from "./accessibility-controls";
+import { TranscriptMatches, SavedTranscript } from "./moment-player";
 import { usePreference } from "@/lib/device-preferences";
 import type {
   FamilyArchive,
@@ -743,19 +744,25 @@ export function FamilyWorkspace({
               {matches.length ? (
                 <div className="search-results">
                   {matches.map((m) => (
-                    <button
-                      className="search-result"
-                      key={m.storyId}
-                      onClick={() => setSelectedStory(m.storyId)}
-                    >
-                      <span className="eyebrow">{m.personName}</span>
-                      <h2>{m.title}</h2>
-                      <p>{m.excerpt}</p>
-                      <span className="source-label">
-                        <FileText size={13} />
-                        From your saved memories <ArrowRight size={15} />
-                      </span>
-                    </button>
+                    <article className="search-result" key={m.storyId}>
+                      <button
+                        className="search-result-summary"
+                        onClick={() => setSelectedStory(m.storyId)}
+                      >
+                        <span className="eyebrow">{m.personName}</span>
+                        <h2>{m.title}</h2>
+                        <p>{m.excerpt}</p>
+                        <span className="source-label">
+                          <FileText size={13} />
+                          From your saved memories <ArrowRight size={15} />
+                        </span>
+                      </button>
+                      <TranscriptMatches
+                        archive={archive}
+                        storyId={m.storyId}
+                        query={query}
+                      />
+                    </article>
                   ))}
                 </div>
               ) : (
@@ -938,6 +945,7 @@ export function FamilyWorkspace({
                   ) : m.type === "video" ? (
                     <video controls preload="metadata" src={mediaUrl(m.url)} />
                   ) : null}
+                  <SavedTranscript media={m} />
                   <a
                     href={mediaUrl(m.url)}
                     download={m.title}
