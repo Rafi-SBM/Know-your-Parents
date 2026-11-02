@@ -7,11 +7,12 @@ import {
   FEATURE_PAGES,
 } from "./components/feature-workspace";
 import { FamilyWorkspace } from "./components/family-workspace";
+import { LandingPage } from "./components/landing-page";
 import { readArchive, listBackups, prepareMediaUrls } from "./lib/local-store";
 import Link, { useLocation } from "./lib/navigation";
 import "./app/globals.css";
 
-function App() {
+function ArchiveApp() {
   const location = useLocation();
   const [problem, setProblem] = useState("");
   const [offline, setOffline] = useState(!navigator.onLine);
@@ -56,7 +57,6 @@ function App() {
     document.title = "Know Your Parents — Family archive";
   }, [location.pathname]);
   const pages = {
-    "/": "home",
     "/archive": "home",
     "/archive/people": "people",
     "/archive/memories": "memories",
@@ -139,6 +139,16 @@ function App() {
       )}
     </>
   );
+}
+function App() {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname === "/") {
+      window.scrollTo(0, 0);
+      document.title = "Know Your Parents — There’s more to their story";
+    }
+  }, [location.pathname]);
+  return location.pathname === "/" ? <LandingPage /> : <ArchiveApp />;
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

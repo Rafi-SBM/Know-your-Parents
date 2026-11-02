@@ -44,6 +44,7 @@ import { PhotoImage } from "./photo-image";
 import { storiesForPerson } from "@/lib/photos";
 import { ArchiveIllustration } from "./archive-illustration";
 import { WorkspaceShell } from "./workspace-shell";
+import { ArchiveWelcome } from "./landing-page";
 import type {
   FamilyArchive,
   Person,
@@ -462,6 +463,9 @@ export function FamilyWorkspace({
       {message && <Status error={error}>{message}</Status>}
       {page === "home" && (
         <>
+          {!archive.stories.length && (
+            <ArchiveWelcome hasPeople={Boolean(archive.people.length)} />
+          )}
           <div className="feature-shortcuts">
             <Link href="/archive/interview">
               <Mic size={18} />
@@ -505,32 +509,21 @@ export function FamilyWorkspace({
               Stored locally
             </span>
           </div>
-          <div className="section-heading">
-            <div>
-              <h2>Recent memories</h2>
+          {archive.stories.length > 0 && (
+            <div className="section-heading">
+              <div>
+                <h2>Recent memories</h2>
+              </div>
+              <Link href="/archive/memories">
+                All memories <ArrowRight size={16} />
+              </Link>
             </div>
-            <Link href="/archive/memories">
-              All memories <ArrowRight size={16} />
-            </Link>
-          </div>
+          )}
           {archive.stories.length ? (
             <div className="memory-grid">
               {visible.slice(0, 3).map(storyCard)}
             </div>
-          ) : (
-            <Empty
-              title="Your first memory starts here"
-              body="Add a person, then write a story or save a recording, photo, or note."
-              href={
-                archive.people.length ? "/archive/capture" : "/archive/people"
-              }
-              label={
-                archive.people.length
-                  ? "Add your first memory"
-                  : "Add your first person"
-              }
-            />
-          )}
+          ) : null}
           <section className="conversation-ideas">
             <div className="section-heading">
               <h2>

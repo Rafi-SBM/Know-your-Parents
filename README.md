@@ -42,6 +42,8 @@ An archive belongs to the browser **and the exact site address**. When moving fr
 
 The interface uses Material-style navigation, outlined fields, a single global search, and self-hosted Roboto. It is independent open-source software, not a Google product. The bundled Roboto font is covered by its [OFL license](public/fonts/roboto-OFL.txt). All fonts and interface assets are served with the app and cached locally for offline use.
 
+The root URL opens a welcome page with an original family illustration, feature links, and an explanation of device-only storage. Choose **Open archive** to enter the workspace at `/#/archive`. The welcome page works without opening the archive database. The family-and-book icon is included as SVG and installable PNG icons; the empty archive includes a matching introduction.
+
 ## What works
 
 - **People:** create and edit profiles, birthdays, birthplaces, biographies, memorial profiles, and reciprocal parent/child/spouse relationships. Parent cycles are rejected.
