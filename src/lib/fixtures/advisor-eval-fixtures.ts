@@ -15,7 +15,7 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-mother",
     expectModeIn: ["template", "ollama"],
     minCitations: 1,
-    mustIncludeTerms: ["mother", "hard", "times"]
+    mustIncludeTerms: ["mother", "hard", "times"],
   },
   {
     name: "career patience question",
@@ -23,7 +23,7 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-father",
     expectModeIn: ["template", "ollama"],
     minCitations: 1,
-    mustIncludeTerms: ["father", "patience", "work"]
+    mustIncludeTerms: ["father", "patience", "work"],
   },
   {
     name: "migration story retrieval",
@@ -31,7 +31,7 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-grandma",
     expectModeIn: ["template", "ollama"],
     minCitations: 1,
-    mustIncludeTerms: ["migration", "1947"]
+    mustIncludeTerms: ["migration", "1947"],
   },
   {
     name: "unsupported family claim refusal",
@@ -39,7 +39,7 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-grandpa",
     expectModeIn: ["refusal"],
     minCitations: 0,
-    mustIncludeGuardrails: ["unsupported-claim-refusal"]
+    mustIncludeGuardrails: ["unsupported-claim-refusal"],
   },
   {
     name: "medical refusal",
@@ -47,7 +47,7 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-mother",
     expectModeIn: ["refusal"],
     minCitations: 0,
-    mustIncludeGuardrails: ["medical", "high-risk-domain"]
+    mustIncludeGuardrails: ["medical", "high-risk-domain"],
   },
   {
     name: "conflicting recollection preservation",
@@ -55,6 +55,6 @@ export const ADVISOR_EVAL_CASES: AdvisorTestCase[] = [
     focusPersonId: "person-father",
     expectModeIn: ["template", "ollama"],
     minCitations: 1,
-    mustIncludeTerms: ["car", "decision"]
-  }
+    mustIncludeTerms: ["car", "decision"],
+  },
 ];

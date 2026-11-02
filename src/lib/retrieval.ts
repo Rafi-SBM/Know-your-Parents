@@ -14,6 +14,13 @@ const stopWords = new Set([
   "for",
   "from",
   "how",
+  "did",
+  "does",
+  "tell",
+  "about",
+  "have",
+  "has",
+  "were",
   "i",
   "in",
   "into",
@@ -56,7 +63,7 @@ const queryAliases: Record<string, string> = {
 function tokenize(input: string): string[] {
   return input
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 2 && !stopWords.has(token));
@@ -67,7 +74,10 @@ function unique<T>(values: T[]): T[] {
 }
 
 function personName(person: Person): string {
-  return person.preferredName?.trim() || `${person.givenName} ${person.familyName}`.trim();
+  return (
+    person.preferredName?.trim() ||
+    `${person.givenName} ${person.familyName}`.trim()
+  );
 }
 
 function excerpt(text: string): string {
@@ -91,7 +101,9 @@ function embedText(text: string, dimensions = 96): number[] {
     vector[bucket] += sign;
   }
 
-  const magnitude = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
+  const magnitude = Math.sqrt(
+    vector.reduce((sum, value) => sum + value * value, 0),
+  );
   if (magnitude === 0) {
     return vector;
   }
@@ -104,9 +116,16 @@ function cosineSimilarity(left: number[], right: number[]): number {
     return 0;
   }
 
-  const numerator = left.reduce((sum, value, index) => sum + value * right[index], 0);
-  const leftMagnitude = Math.sqrt(left.reduce((sum, value) => sum + value * value, 0));
-  const rightMagnitude = Math.sqrt(right.reduce((sum, value) => sum + value * value, 0));
+  const numerator = left.reduce(
+    (sum, value, index) => sum + value * right[index],
+    0,
+  );
+  const leftMagnitude = Math.sqrt(
+    left.reduce((sum, value) => sum + value * value, 0),
+  );
+  const rightMagnitude = Math.sqrt(
+    right.reduce((sum, value) => sum + value * value, 0),
+  );
 
   if (leftMagnitude === 0 || rightMagnitude === 0) {
     return 0;
@@ -115,18 +134,23 @@ function cosineSimilarity(left: number[], right: number[]): number {
   return numerator / (leftMagnitude * rightMagnitude);
 }
 
-function buildDistanceMap(archive: FamilyArchive, focusPersonId: string): Map<string, number> {
+function buildDistanceMap(
+  archive: FamilyArchive,
+  focusPersonId: string,
+): Map<string, number> {
   const adjacency = new Map<string, string[]>();
 
   for (const person of archive.people) {
     adjacency.set(
       person.id,
-      unique([...person.parentIds, ...person.childIds, ...person.spouseIds])
+      unique([...person.parentIds, ...person.childIds, ...person.spouseIds]),
     );
   }
 
   const distances = new Map<string, number>();
-  const queue: Array<{ id: string; distance: number }> = [{ id: focusPersonId, distance: 0 }];
+  const queue: Array<{ id: string; distance: number }> = [
+    { id: focusPersonId, distance: 0 },
+  ];
 
   while (queue.length > 0) {
     const current = queue.shift();
@@ -149,16 +173,23 @@ function buildDistanceMap(archive: FamilyArchive, focusPersonId: string): Map<st
 export function queryArchiveMemories(
   archive: FamilyArchive,
   question: string,
-  focusPersonId?: string
+  focusPersonId?: string,
+  limit = 6,
 ): RetrievalResponse {
-  const peopleById = new Map(archive.people.map((person) => [person.id, person]));
+  const peopleById = new Map(
+    archive.people.map((person) => [person.id, person]),
+  );
   const rawQueryTerms = tokenize(question);
   const queryTerms = unique([
     ...rawQueryTerms,
     ...rawQueryTerms.map((term) => queryAliases[term]).filter(Boolean),
   ]).slice(0, 12);
-  const distanceMap = focusPersonId ? buildDistanceMap(archive, focusPersonId) : new Map();
-  const focusPersonName = focusPersonId ? peopleById.get(focusPersonId) : undefined;
+  const distanceMap = focusPersonId
+    ? buildDistanceMap(archive, focusPersonId)
+    : new Map();
+  const focusPersonName = focusPersonId
+    ? peopleById.get(focusPersonId)
+    : undefined;
   const queryVector = embedText(question);
   const expandedPersonIds = focusPersonId
     ? [...distanceMap.entries()]
@@ -172,11 +203,25 @@ export function queryArchiveMemories(
       const titleTerms = tokenize(story.title);
       const narrativeTerms = tokenize(story.narrative);
       const tagTerms = story.tags.map((tag) => tag.toLowerCase());
-      const storyTerms = new Set([...titleTerms, ...narrativeTerms, ...tagTerms]);
+      const identityTerms = tokenize(
+        person
+          ? `${personName(person)} ${person.givenName} ${person.familyName} ${person.relationshipToYou || ""}`
+          : "",
+      );
+      const storyTerms = new Set([
+        ...titleTerms,
+        ...narrativeTerms,
+        ...tagTerms,
+        ...identityTerms,
+      ]);
       const matchedTerms = queryTerms.filter((term) => storyTerms.has(term));
-      const matchedTags = story.tags.filter((tag) => queryTerms.includes(tag.toLowerCase()));
+      const matchedTags = story.tags.filter((tag) =>
+        queryTerms.includes(tag.toLowerCase()),
+      );
       const relationshipDistance =
-        focusPersonId && distanceMap.has(story.personId) ? distanceMap.get(story.personId)! : null;
+        focusPersonId && distanceMap.has(story.personId)
+          ? distanceMap.get(story.personId)!
+          : null;
 
       let lexicalScore = matchedTerms.length * 8 + matchedTags.length * 5;
       if (matchedTerms.some((term) => titleTerms.includes(term))) {
@@ -192,8 +237,13 @@ export function queryArchiveMemories(
         graphBoost += 3;
       }
 
-      const storyVector = embedText(`${story.title}\n${story.narrative}\n${story.tags.join(" ")}`);
-      const vectorScore = Math.max(cosineSimilarity(queryVector, storyVector), 0);
+      const storyVector = embedText(
+        `${story.title}\n${story.narrative}\n${story.tags.join(" ")}`,
+      );
+      const vectorScore = Math.max(
+        cosineSimilarity(queryVector, storyVector),
+        0,
+      );
       let score = lexicalScore + graphBoost + vectorScore * 100;
 
       if (story.narrative.length > 280) {
@@ -238,9 +288,11 @@ export function queryArchiveMemories(
         strategy: "hybrid-graph-vector:hashed-local-embedding",
       };
     })
-    .filter((match) => match.score > 0)
-    .sort((a, b) => b.score - a.score || b.capturedAt.localeCompare(a.capturedAt))
-    .slice(0, 6);
+    .filter((match) => match.matchedTerms.length > 0)
+    .sort(
+      (a, b) => b.score - a.score || b.capturedAt.localeCompare(a.capturedAt),
+    )
+    .slice(0, limit);
 
   return {
     question,

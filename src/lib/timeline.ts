@@ -2,7 +2,10 @@ import { FamilyArchive, Person, Story } from "@/lib/archive-types";
 import { TimelineEvent, TimelineResponse } from "@/lib/timeline-types";
 
 function getPersonLabel(person: Person): string {
-  return person.preferredName?.trim() || `${person.givenName} ${person.familyName}`.trim();
+  return (
+    person.preferredName?.trim() ||
+    `${person.givenName} ${person.familyName}`.trim()
+  );
 }
 
 function titleCase(value: string): string {
@@ -30,9 +33,13 @@ function inferConfidence(source: string): TimelineEvent["confidence"] {
 
 function parseAnchors(
   story: Story,
-  person: Person
-): Array<Pick<TimelineEvent, "approximateDate" | "evidence" | "title" | "confidence">> {
-  const anchors: Array<Pick<TimelineEvent, "approximateDate" | "evidence" | "title" | "confidence">> = [];
+  person: Person,
+): Array<
+  Pick<TimelineEvent, "approximateDate" | "evidence" | "title" | "confidence">
+> {
+  const anchors: Array<
+    Pick<TimelineEvent, "approximateDate" | "evidence" | "title" | "confidence">
+  > = [];
   const text = story.narrative;
 
   const explicitYears = text.match(/\b(18|19|20)\d{2}\b/g) ?? [];
@@ -82,7 +89,8 @@ function parseAnchors(
   if (anchors.length === 0) {
     anchors.push({
       approximateDate: story.capturedAt.slice(0, 10),
-      evidence: "No life-period anchor found, so the story capture date is used as a fallback.",
+      evidence:
+        "No life-period anchor found, so the story capture date is used as a fallback.",
       title: `${story.title} (capture fallback)`,
       confidence: "low",
     });
@@ -114,9 +122,11 @@ function eventSortValue(event: TimelineEvent): string {
 
 export function synthesizeTimeline(
   archive: FamilyArchive,
-  focusPersonId?: string
+  focusPersonId?: string,
 ): TimelineResponse {
-  const peopleById = new Map(archive.people.map((person) => [person.id, person]));
+  const peopleById = new Map(
+    archive.people.map((person) => [person.id, person]),
+  );
   const candidateStories = focusPersonId
     ? archive.stories.filter((story) => story.personId === focusPersonId)
     : archive.stories;

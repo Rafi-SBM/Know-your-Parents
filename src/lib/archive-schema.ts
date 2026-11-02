@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { FamilyArchive, ValidationResult } from "@/lib/archive-types";
 
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -26,7 +27,136 @@ export function createDefaultArchive(): FamilyArchive {
   };
 }
 
+const id = z.string().trim().min(1).max(200);
+const text = z.string().max(100000);
+const date = z
+  .string()
+  .refine((v) => Number.isFinite(Date.parse(v)), "Invalid date");
+const ids = z.array(id).max(10000);
+const safeUrl = z
+  .string()
+  .max(40000000)
+  .refine(
+    (v) =>
+      !v ||
+      /^(local-media:[a-f0-9-]{36}$|data:(image\/(png|jpeg|webp|gif)|audio\/[a-z0-9.+-]+|video\/[a-z0-9.+-]+|application\/(octet-stream|pdf)|text\/(plain|markdown|csv));base64,)/i.test(
+        v,
+      ),
+    "This archive contains a non-local attachment. Import a complete local JSON backup instead.",
+  );
+const archiveShape = z.object({
+  schemaVersion: z.literal(1),
+  archiveId: id,
+  createdAt: date,
+  updatedAt: date,
+  owner: z.object({
+    id,
+    displayName: z.string().trim().min(1).max(200),
+    email: z.string().email().optional(),
+  }),
+  settings: z.object({
+    defaultStoryPrivacy: z.enum(["private", "family", "public"]),
+  }),
+  people: z
+    .array(
+      z.object({
+        id,
+        givenName: z.string().trim().min(1).max(100),
+        familyName: z.string().max(100),
+        preferredName: text.optional(),
+        relationshipToYou: text.optional(),
+        gender: text.optional(),
+        isLiving: z.boolean(),
+        consentToShare: z.boolean(),
+        birthDate: date.optional(),
+        deathDate: date.optional(),
+        birthPlace: text.optional(),
+        biography: text.optional(),
+        photoUrl: safeUrl.optional(),
+        notes: text.optional(),
+        parentIds: ids,
+        spouseIds: ids,
+        childIds: ids,
+        storyIds: ids,
+        eventIds: ids,
+      }),
+    )
+    .max(5000),
+  stories: z
+    .array(
+      z.object({
+        id,
+        personId: id,
+        title: z.string().trim().min(1).max(500),
+        narrative: z.string().trim().min(1).max(100000),
+        narratorName: text.optional(),
+        capturedAt: date,
+        tags: z.array(z.string().max(100)).max(100),
+        privacy: z.enum(["private", "family", "public"]),
+        mediaIds: ids,
+        sourceIds: ids,
+      }),
+    )
+    .max(10000),
+  events: z
+    .array(
+      z.object({
+        id,
+        personId: id,
+        type: z.enum([
+          "birth",
+          "education",
+          "migration",
+          "career",
+          "marriage",
+          "military",
+          "achievement",
+          "other",
+          "death",
+        ]),
+        description: z.string().trim().min(1).max(10000),
+        date: date.optional(),
+        place: text.optional(),
+        sourceIds: ids,
+      }),
+    )
+    .max(10000),
+  media: z
+    .array(
+      z.object({
+        id,
+        title: z.string().trim().min(1).max(500),
+        type: z.enum(["photo", "audio", "video", "document"]),
+        url: safeUrl,
+        capturedAt: date.optional(),
+        notes: text.optional(),
+      }),
+    )
+    .max(10000),
+  sources: z
+    .array(
+      z.object({
+        id,
+        title: z.string().trim().min(1).max(500),
+        url: safeUrl.optional(),
+        description: text.optional(),
+        recordedAt: date,
+        recordedBy: text.optional(),
+      }),
+    )
+    .max(10000),
+  tags: z.array(z.string().max(100)).max(10000),
+});
+
 export function validateArchive(archive: FamilyArchive): ValidationResult {
+  const parsed = archiveShape.safeParse(archive);
+  if (!parsed.success)
+    return {
+      isValid: false,
+      errors: parsed.error.issues.map(
+        (e) => `${e.path.join(".")}: ${e.message}`,
+      ),
+    };
   const errors: string[] = [];
 
   if (!archive.archiveId.trim()) {
@@ -35,7 +165,7 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
 
   if (archive.schemaVersion !== CURRENT_SCHEMA_VERSION) {
     errors.push(
-      `schemaVersion ${archive.schemaVersion} is not supported. Expected ${CURRENT_SCHEMA_VERSION}.`
+      `schemaVersion ${archive.schemaVersion} is not supported. Expected ${CURRENT_SCHEMA_VERSION}.`,
     );
   }
 
@@ -64,9 +194,18 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
       errors.push(`Person ${person.id} is missing givenName.`);
     }
 
-    if (!person.familyName.trim()) {
-      errors.push(`Person ${person.id} is missing familyName.`);
-    }
+    if (
+      [...person.parentIds, ...person.spouseIds, ...person.childIds].includes(
+        person.id,
+      )
+    )
+      errors.push("A person cannot be related to themselves.");
+    if (
+      person.birthDate &&
+      person.deathDate &&
+      person.birthDate > person.deathDate
+    )
+      errors.push("Death date must follow birth date.");
   }
 
   for (const story of archive.stories) {
@@ -81,7 +220,9 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
     storyIds.add(story.id);
 
     if (!personIds.has(story.personId)) {
-      errors.push(`Story ${story.id} references unknown personId ${story.personId}.`);
+      errors.push(
+        `Story ${story.id} references unknown personId ${story.personId}.`,
+      );
     }
 
     if (!story.title.trim()) {
@@ -125,7 +266,9 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
     eventIds.add(event.id);
 
     if (!personIds.has(event.personId)) {
-      errors.push(`Event ${event.id} references unknown personId ${event.personId}.`);
+      errors.push(
+        `Event ${event.id} references unknown personId ${event.personId}.`,
+      );
     }
 
     if (!event.description.trim()) {
@@ -152,31 +295,41 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
   for (const person of archive.people) {
     for (const parentId of person.parentIds) {
       if (!personIds.has(parentId)) {
-        errors.push(`Person ${person.id} references unknown parentId ${parentId}.`);
+        errors.push(
+          `Person ${person.id} references unknown parentId ${parentId}.`,
+        );
       }
     }
 
     for (const spouseId of person.spouseIds) {
       if (!personIds.has(spouseId)) {
-        errors.push(`Person ${person.id} references unknown spouseId ${spouseId}.`);
+        errors.push(
+          `Person ${person.id} references unknown spouseId ${spouseId}.`,
+        );
       }
     }
 
     for (const childId of person.childIds) {
       if (!personIds.has(childId)) {
-        errors.push(`Person ${person.id} references unknown childId ${childId}.`);
+        errors.push(
+          `Person ${person.id} references unknown childId ${childId}.`,
+        );
       }
     }
 
     for (const storyId of person.storyIds) {
       if (!storyIds.has(storyId)) {
-        errors.push(`Person ${person.id} references unknown storyId ${storyId}.`);
+        errors.push(
+          `Person ${person.id} references unknown storyId ${storyId}.`,
+        );
       }
     }
 
     for (const eventId of person.eventIds) {
       if (!eventIds.has(eventId)) {
-        errors.push(`Person ${person.id} references unknown eventId ${eventId}.`);
+        errors.push(
+          `Person ${person.id} references unknown eventId ${eventId}.`,
+        );
       }
     }
   }
@@ -190,7 +343,9 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
 
     for (const sourceId of story.sourceIds) {
       if (!sourceIds.has(sourceId)) {
-        errors.push(`Story ${story.id} references unknown sourceId ${sourceId}.`);
+        errors.push(
+          `Story ${story.id} references unknown sourceId ${sourceId}.`,
+        );
       }
     }
   }
@@ -198,7 +353,9 @@ export function validateArchive(archive: FamilyArchive): ValidationResult {
   for (const event of archive.events) {
     for (const sourceId of event.sourceIds) {
       if (!sourceIds.has(sourceId)) {
-        errors.push(`Event ${event.id} references unknown sourceId ${sourceId}.`);
+        errors.push(
+          `Event ${event.id} references unknown sourceId ${sourceId}.`,
+        );
       }
     }
   }

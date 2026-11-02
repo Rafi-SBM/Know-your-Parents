@@ -8,10 +8,10 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
   owner: {
     id: "owner-1",
     displayName: "Shah Family Member",
-    email: "family@example.com"
+    email: "family@example.com",
   },
   settings: {
-    defaultStoryPrivacy: "family"
+    defaultStoryPrivacy: "family",
   },
   people: [
     {
@@ -25,12 +25,13 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       birthDate: "1942-03-15",
       deathDate: "2018-09-20",
       birthPlace: "Rajkot, Gujarat",
-      biography: "Grandmother who migrated during early independence years. Known for her traditional recipes, textile embroidery, and calm wisdom.",
+      biography:
+        "Grandmother who migrated during early independence years. Known for her traditional recipes, textile embroidery, and calm wisdom.",
       parentIds: [],
       spouseIds: ["person-grandpa"],
       childIds: ["person-father"],
       storyIds: ["story-migration-1947", "story-recipe-tradition"],
-      eventIds: ["event-rajkot-birth", "event-migration"]
+      eventIds: ["event-rajkot-birth", "event-migration"],
     },
     {
       id: "person-grandpa",
@@ -43,12 +44,13 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       birthDate: "1938-08-10",
       deathDate: "2012-04-05",
       birthPlace: "Jamnagar, Gujarat",
-      biography: "Worked as a railway clerk for 35 years. Loved reading history books and taught all grandchildren how to play chess.",
+      biography:
+        "Worked as a railway clerk for 35 years. Loved reading history books and taught all grandchildren how to play chess.",
       parentIds: [],
       spouseIds: ["person-grandma"],
       childIds: ["person-father"],
       storyIds: ["story-railway-career"],
-      eventIds: ["event-railway-job"]
+      eventIds: ["event-railway-job"],
     },
     {
       id: "person-mother",
@@ -61,12 +63,13 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       birthDate: "1972-06-10",
       deathDate: undefined,
       birthPlace: "Ahmedabad, Gujarat",
-      biography: "A dedicated high school mathematics teacher who emphasized dignity, financial independence, and continuous education.",
+      biography:
+        "A dedicated high school mathematics teacher who emphasized dignity, financial independence, and continuous education.",
       parentIds: [],
       spouseIds: ["person-father"],
       childIds: ["person-self"],
       storyIds: ["story-teaching-resilience", "story-first-car-disagreement"],
-      eventIds: ["event-mother-grad"]
+      eventIds: ["event-mother-grad"],
     },
     {
       id: "person-father",
@@ -79,99 +82,111 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       birthDate: "1968-11-03",
       deathDate: undefined,
       birthPlace: "Vadodara, Gujarat",
-      biography: "Mechanical engineer who spent 30 years in manufacturing operations. Believes in patient problem solving and quiet integrity.",
+      biography:
+        "Mechanical engineer who spent 30 years in manufacturing operations. Believes in patient problem solving and quiet integrity.",
       parentIds: ["person-grandma", "person-grandpa"],
       spouseIds: ["person-mother"],
       childIds: ["person-self"],
-      storyIds: ["story-factory-patience", "story-uncertain-college-year", "story-first-car-disagreement"],
-      eventIds: ["event-father-degree"]
-    }
+      storyIds: [
+        "story-factory-patience",
+        "story-uncertain-college-year",
+        "story-first-car-disagreement",
+      ],
+      eventIds: ["event-father-degree"],
+    },
   ],
   stories: [
     {
       id: "story-migration-1947",
       personId: "person-grandma",
       title: "Journey across the new border",
-      narrative: "In late 1947, Ba’s family relocated from Rajkot to Vadodara during the turbulent post-partition months. She remembered carrying a small brass container filled with her mother's dried spice blends and a hand-woven quilt that survived three train transfers.",
+      narrative:
+        "In late 1947, Ba’s family relocated from Rajkot to Vadodara during the turbulent post-partition months. She remembered carrying a small brass container filled with her mother's dried spice blends and a hand-woven quilt that survived three train transfers.",
       narratorName: "Savita Shah (recorded by Ma)",
       capturedAt: "2015-10-12T14:30:00.000Z",
       tags: ["migration", "childhood", "history", "resilience"],
       privacy: "family",
       mediaIds: ["media-brass-container"],
-      sourceIds: ["source-audio-interview-1"]
+      sourceIds: ["source-audio-interview-1"],
     },
     {
       id: "story-recipe-tradition",
       personId: "person-grandma",
       title: "Sunday Mohanthal and family gatherings",
-      narrative: "Every Diwali and family reunion, Ba insisted on preparing Mohanthal over a slow kerosene stove. She taught Ma that patience in roasting the gram flour was the only secret—never rush the heat.",
+      narrative:
+        "Every Diwali and family reunion, Ba insisted on preparing Mohanthal over a slow kerosene stove. She taught Ma that patience in roasting the gram flour was the only secret—never rush the heat.",
       narratorName: "Anita Shah",
       capturedAt: "2024-11-01T10:00:00.000Z",
       tags: ["tradition", "culture", "cooking", "family"],
       privacy: "family",
       mediaIds: [],
-      sourceIds: ["source-recipe-card"]
+      sourceIds: ["source-recipe-card"],
     },
     {
       id: "story-railway-career",
       personId: "person-grandpa",
       title: "Night shifts at Vadodara Junction",
-      narrative: "Dada worked the midnight-to-eight shift at Vadodara station for twelve years. He kept a small leather notebook where he recorded locomotive arrival numbers and wrote short philosophical notes during quiet train delays.",
+      narrative:
+        "Dada worked the midnight-to-eight shift at Vadodara station for twelve years. He kept a small leather notebook where he recorded locomotive arrival numbers and wrote short philosophical notes during quiet train delays.",
       narratorName: "Rajesh Shah",
       capturedAt: "2023-05-18T16:00:00.000Z",
       tags: ["work", "career", "discipline", "railways"],
       privacy: "family",
       mediaIds: ["media-leather-notebook"],
-      sourceIds: ["source-photo-railway"]
+      sourceIds: ["source-photo-railway"],
     },
     {
       id: "story-teaching-resilience",
       personId: "person-mother",
       title: "Teaching through hard years",
-      narrative: "During financially difficult years in the late 1990s, Ma kept repeating that education was the one asset nobody could confiscate. She took extra evening tutoring sessions, saved methodically, and ensured we always had books.",
+      narrative:
+        "During financially difficult years in the late 1990s, Ma kept repeating that education was the one asset nobody could confiscate. She took extra evening tutoring sessions, saved methodically, and ensured we always had books.",
       narratorName: "Child",
       capturedAt: "2026-01-01T00:00:00.000Z",
       tags: ["education", "resilience", "values", "mother"],
       privacy: "family",
       mediaIds: [],
-      sourceIds: []
+      sourceIds: [],
     },
     {
       id: "story-factory-patience",
       personId: "person-father",
       title: "Patience on the factory floor",
-      narrative: "Papa always advised that the fastest reaction was rarely the wisest. When a boiler line broke in 2004, instead of panicking, he walked the line with technicians, listened to each operator, and identified a faulty valve seal in twenty minutes.",
+      narrative:
+        "Papa always advised that the fastest reaction was rarely the wisest. When a boiler line broke in 2004, instead of panicking, he walked the line with technicians, listened to each operator, and identified a faulty valve seal in twenty minutes.",
       narratorName: "Child",
       capturedAt: "2026-01-03T00:00:00.000Z",
       tags: ["career", "patience", "responsibility", "father"],
       privacy: "family",
       mediaIds: [],
-      sourceIds: []
+      sourceIds: [],
     },
     {
       id: "story-first-car-disagreement",
       personId: "person-father",
       title: "Buying our first family hatchback",
-      narrative: "In 2001, Papa wanted to buy a sturdy used sedan, but Ma strongly advocated for a fuel-efficient new hatchback so we would avoid repair costs. Papa remembered it as a joint decision made over tea, while Ma recalled having to show a detailed monthly fuel calculation before he agreed.",
+      narrative:
+        "In 2001, Papa wanted to buy a sturdy used sedan, but Ma strongly advocated for a fuel-efficient new hatchback so we would avoid repair costs. Papa remembered it as a joint decision made over tea, while Ma recalled having to show a detailed monthly fuel calculation before he agreed.",
       narratorName: "Anita & Rajesh Shah",
       capturedAt: "2025-08-14T11:20:00.000Z",
       tags: ["family", "decision", "conflicting-memory", "finance"],
       privacy: "family",
       mediaIds: [],
-      sourceIds: ["source-car-receipt"]
+      sourceIds: ["source-car-receipt"],
     },
     {
       id: "story-uncertain-college-year",
       personId: "person-father",
       title: "The summer before engineering college",
-      narrative: "Papa remembers entering engineering college around 1986 or 1987—the family records list his enrollment as August 1986, but his admission letter was dated July 1987. During that summer, he worked at a local bicycle repair store.",
+      narrative:
+        "Papa remembers entering engineering college around 1986 or 1987—the family records list his enrollment as August 1986, but his admission letter was dated July 1987. During that summer, he worked at a local bicycle repair store.",
       narratorName: "Rajesh Shah",
       capturedAt: "2025-03-10T09:15:00.000Z",
       tags: ["education", "youth", "uncertain-date", "engineering"],
       privacy: "family",
       mediaIds: [],
-      sourceIds: []
-    }
+      sourceIds: [],
+    },
   ],
   events: [
     {
@@ -181,7 +196,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       date: "1942-03-15",
       place: "Rajkot, Gujarat",
       description: "Birth of Savita Shah",
-      sourceIds: ["source-audio-interview-1"]
+      sourceIds: ["source-audio-interview-1"],
     },
     {
       id: "event-migration",
@@ -190,7 +205,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       date: "1947-11-01",
       place: "Vadodara, Gujarat",
       description: "Post-partition relocation to Vadodara",
-      sourceIds: ["source-audio-interview-1"]
+      sourceIds: ["source-audio-interview-1"],
     },
     {
       id: "event-railway-job",
@@ -199,7 +214,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       date: "1962-07-01",
       place: "Vadodara Junction",
       description: "Joined Indian Railways as junior clerk",
-      sourceIds: ["source-photo-railway"]
+      sourceIds: ["source-photo-railway"],
     },
     {
       id: "event-father-degree",
@@ -208,7 +223,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       date: "1990-06-15",
       place: "MS University Vadodara",
       description: "Graduated with B.E. in Mechanical Engineering",
-      sourceIds: []
+      sourceIds: [],
     },
     {
       id: "event-mother-grad",
@@ -217,8 +232,8 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       date: "1993-05-20",
       place: "Gujarat University Ahmedabad",
       description: "Completed B.Ed with Mathematics specialization",
-      sourceIds: []
-    }
+      sourceIds: [],
+    },
   ],
   media: [
     {
@@ -227,7 +242,8 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       type: "photo",
       url: "/placeholder-brass-spice.jpg",
       capturedAt: "2015-10-12T14:30:00.000Z",
-      notes: "Small brass spice box brought from Rajkot during 1947 relocation."
+      notes:
+        "Small brass spice box brought from Rajkot during 1947 relocation.",
     },
     {
       id: "media-leather-notebook",
@@ -235,8 +251,9 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       type: "document",
       url: "/placeholder-diary.jpg",
       capturedAt: "2023-05-18T16:00:00.000Z",
-      notes: "Handwritten shift entries and notes on Vadodara Junction arrivals."
-    }
+      notes:
+        "Handwritten shift entries and notes on Vadodara Junction arrivals.",
+    },
   ],
   sources: [
     {
@@ -245,7 +262,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       recordedBy: "Anita Shah",
       recordedAt: "2015-10-12",
       description: "32-minute audio cassette recording digitized in 2024.",
-      url: "/audio-samples/savita-interview-1947.mp3"
+      url: "/audio-samples/savita-interview-1947.mp3",
     },
     {
       id: "source-recipe-card",
@@ -253,7 +270,7 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       recordedBy: "Savita Shah",
       recordedAt: "1988-10-20",
       description: "Original recipe card in Gujarati script.",
-      url: "/recipe-mohanthal.jpg"
+      url: "/recipe-mohanthal.jpg",
     },
     {
       id: "source-car-receipt",
@@ -261,13 +278,31 @@ export const SAMPLE_FAMILY_ARCHIVE: FamilyArchive = {
       recordedBy: "Rajesh & Anita Shah",
       recordedAt: "2001-09-05",
       description: "Original purchase receipt showing family car purchase.",
-      url: "/car-invoice-2001.pdf"
-    }
+      url: "/car-invoice-2001.pdf",
+    },
   ],
   tags: [
-    "migration", "childhood", "history", "resilience", "tradition",
-    "culture", "cooking", "family", "work", "career", "discipline",
-    "railways", "education", "values", "mother", "patience",
-    "responsibility", "father", "conflicting-memory", "finance", "uncertain-date", "engineering"
-  ]
+    "migration",
+    "childhood",
+    "history",
+    "resilience",
+    "tradition",
+    "culture",
+    "cooking",
+    "family",
+    "work",
+    "career",
+    "discipline",
+    "railways",
+    "education",
+    "values",
+    "mother",
+    "patience",
+    "responsibility",
+    "father",
+    "conflicting-memory",
+    "finance",
+    "uncertain-date",
+    "engineering",
+  ],
 };

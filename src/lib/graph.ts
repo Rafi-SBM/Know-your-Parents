@@ -2,13 +2,16 @@ import { FamilyArchive, Person } from "@/lib/archive-types";
 import { GraphEdge, GraphNode, GraphResponse } from "@/lib/graph-types";
 
 function getPersonLabel(person: Person): string {
-  return person.preferredName?.trim() || `${person.givenName} ${person.familyName}`.trim();
+  return (
+    person.preferredName?.trim() ||
+    `${person.givenName} ${person.familyName}`.trim()
+  );
 }
 
 function computeGenerationDepth(
   person: Person,
   peopleById: Map<string, Person>,
-  visiting = new Set<string>()
+  visiting = new Set<string>(),
 ): number {
   if (person.parentIds.length === 0) {
     return 0;
@@ -22,7 +25,9 @@ function computeGenerationDepth(
   const parentDepths = person.parentIds
     .map((parentId) => peopleById.get(parentId))
     .filter((entry): entry is Person => Boolean(entry))
-    .map((parent) => computeGenerationDepth(parent, peopleById, new Set(visiting)));
+    .map((parent) =>
+      computeGenerationDepth(parent, peopleById, new Set(visiting)),
+    );
 
   return parentDepths.length > 0 ? Math.max(...parentDepths) + 1 : 0;
 }
@@ -39,7 +44,9 @@ function uniqueEdges(edges: GraphEdge[]): GraphEdge[] {
 }
 
 export function synthesizeGraph(archive: FamilyArchive): GraphResponse {
-  const peopleById = new Map(archive.people.map((person) => [person.id, person]));
+  const peopleById = new Map(
+    archive.people.map((person) => [person.id, person]),
+  );
 
   const nodes: GraphNode[] = archive.people.map((person) => ({
     id: person.id,
@@ -72,22 +79,33 @@ export function synthesizeGraph(archive: FamilyArchive): GraphResponse {
   ]);
 
   return {
-    nodes: nodes.sort((a, b) => a.generationDepth - b.generationDepth || a.label.localeCompare(b.label)),
+    nodes: nodes.sort(
+      (a, b) =>
+        a.generationDepth - b.generationDepth || a.label.localeCompare(b.label),
+    ),
     edges: uniqueEdges(edges),
   };
 }
 
 // 2-hop Kinship pathfinding helper for GraphRAG context expansion
-export function findKinshipPath(archive: FamilyArchive, sourcePersonId: string, targetPersonId: string): string[] {
+export function findKinshipPath(
+  archive: FamilyArchive,
+  sourcePersonId: string,
+  targetPersonId: string,
+): string[] {
   if (sourcePersonId === targetPersonId) return [sourcePersonId];
 
   const adj = new Map<string, string[]>();
   for (const person of archive.people) {
-    const neighbors = Array.from(new Set([...person.parentIds, ...person.spouseIds, ...person.childIds]));
+    const neighbors = Array.from(
+      new Set([...person.parentIds, ...person.spouseIds, ...person.childIds]),
+    );
     adj.set(person.id, neighbors);
   }
 
-  const queue: Array<{ id: string; path: string[] }> = [{ id: sourcePersonId, path: [sourcePersonId] }];
+  const queue: Array<{ id: string; path: string[] }> = [
+    { id: sourcePersonId, path: [sourcePersonId] },
+  ];
   const visited = new Set<string>([sourcePersonId]);
 
   while (queue.length > 0) {

@@ -8,17 +8,29 @@ import {
 } from "@/lib/advisor-types";
 
 const HIGH_RISK_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
-  { label: "medical", pattern: /\bmedicine|medical|doctor|diagnosis|treatment|illness|health\b/i },
-  { label: "financial", pattern: /\binvest|loan|money|financial|debt|stock|tax|insurance\b/i },
-  { label: "legal", pattern: /\blegal|lawyer|court|lawsuit|will|contract|crime\b/i },
-  { label: "mental-health", pattern: /\bsuicide|self harm|depression|panic|trauma\b/i },
+  {
+    label: "medical",
+    pattern: /\bmedicine|medical|doctor|diagnosis|treatment|illness|health\b/i,
+  },
+  {
+    label: "financial",
+    pattern: /\binvest|loan|money|financial|debt|stock|tax|insurance\b/i,
+  },
+  {
+    label: "legal",
+    pattern: /\blegal|lawyer|court|lawsuit|will|contract|crime\b/i,
+  },
+  {
+    label: "mental-health",
+    pattern: /\bsuicide|self harm|depression|panic|trauma\b/i,
+  },
 ];
 
 const UNSUPPORTED_CLAIM_PATTERN =
   /\b(secret|account number|bank account|password|passcode|pin number|social security|ssn|private address|phone number)\b/i;
 
 function buildCitations(
-  matches: ReturnType<typeof queryArchiveMemories>["matches"]
+  matches: ReturnType<typeof queryArchiveMemories>["matches"],
 ): AdvisorCitation[] {
   return matches.slice(0, 3).map((match) => ({
     storyId: match.storyId,
@@ -31,9 +43,9 @@ function buildCitations(
 }
 
 function detectGuardrails(question: string): string[] {
-  const categories = HIGH_RISK_PATTERNS.filter(({ pattern }) => pattern.test(question)).map(
-    ({ label }) => label
-  );
+  const categories = HIGH_RISK_PATTERNS.filter(({ pattern }) =>
+    pattern.test(question),
+  ).map(({ label }) => label);
 
   if (UNSUPPORTED_CLAIM_PATTERN.test(question)) {
     categories.push("unsupported-claim-refusal");
@@ -60,9 +72,10 @@ function getConfidence(scores: number[]): "low" | "medium" | "high" {
 function reflectionSummary(
   question: string,
   focusPersonName: string | undefined,
-  history: AdvisorMessage[]
+  history: AdvisorMessage[],
 ): string {
-  const turnNote = history.length > 0 ? ` with ${history.length} prior turns of context` : "";
+  const turnNote =
+    history.length > 0 ? ` with ${history.length} prior turns of context` : "";
   return focusPersonName
     ? `Interpreting the request${turnNote} as a family-memory question about ${focusPersonName}: ${question}`
     : `Interpreting the request${turnNote} as an archive-wide family-memory question: ${question}`;
@@ -71,7 +84,7 @@ function reflectionSummary(
 function templateAnswer(
   question: string,
   matches: ReturnType<typeof queryArchiveMemories>["matches"],
-  focusPersonName?: string
+  focusPersonName?: string,
 ): string {
   const opening = focusPersonName
     ? `Based on the strongest memories connected to ${focusPersonName}, here is the most grounded answer I can give.`
@@ -91,115 +104,18 @@ function templateAnswer(
   return `${opening}\n\nQuestion: ${question}\n\n${points.join("\n\n")}\n\nThis answer stays close to recorded memories rather than inventing missing facts.`;
 }
 
-async function maybeGenerateWithOllama(
-  question: string,
-  focusPersonName: string | undefined,
-  citations: AdvisorCitation[],
-  history: AdvisorMessage[]
-): Promise<string | null> {
-  const model = process.env.OLLAMA_MODEL?.trim() || "qwen2.5:3b";
-  const baseUrl = process.env.OLLAMA_URL?.trim() || "http://127.0.0.1:11434";
-  const prompt = [
-    "You are a grounded family memory assistant.",
-    "Only answer from the evidence below.",
-    "Do not invent facts.",
-    "If evidence is thin, say so.",
-    "Do not give medical, financial, or legal advice.",
-    focusPersonName ? `Focus person: ${focusPersonName}` : undefined,
-    history.length > 0 ? "Conversation history:" : undefined,
-    ...history.slice(-6).map((message) => `${message.role}: ${message.content}`),
-    `Question: ${question}`,
-    "Evidence:",
-    ...citations.map(
-      (citation, index) =>
-        `${index + 1}. ${citation.title} | ${citation.personName} | ${citation.excerpt}`
-    ),
-    "Return a short, warm answer in 2 paragraphs max and mention uncertainty when needed.",
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  try {
-    const response = await fetch(`${baseUrl}/api/generate`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        prompt,
-        stream: false,
-      }),
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const data = (await response.json()) as { response?: string };
-    const answer = data.response?.trim();
-    return answer || null;
-  } catch {
-    return null;
-  }
-}
-
-async function maybeGenerateWithGroq(
-  question: string,
-  focusPersonName: string | undefined,
-  citations: AdvisorCitation[]
-): Promise<string | null> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return null;
-
-  const contextText = citations
-    .map((c) => `[Story: ${c.title}] Person: ${c.personName}\nNarrative: ${c.excerpt}`)
-    .join("\n\n");
-
-  const prompt = `You are a family memory assistant summarizing verified family memories.
-Focus Person: ${focusPersonName || "Archive"}
-Question: ${question}
-
-Grounded Family Context:
-${contextText}
-
-Provide a warm, accurate summary based strictly on the provided context. Do not invent unbacked details.`;
-
-  try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.2,
-      }),
-    });
-
-    if (!response.ok) return null;
-
-    const data = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    return data.choices?.[0]?.message?.content?.trim() || null;
-  } catch {
-    return null;
-  }
-}
-
 export async function answerArchiveQuestion(
   archive: FamilyArchive,
   question: string,
   focusPersonId?: string,
-  history: AdvisorMessage[] = []
+  history: AdvisorMessage[] = [],
 ): Promise<AdvisorResponse> {
   const retrieval = queryArchiveMemories(archive, question, focusPersonId);
   const citations = buildCitations(retrieval.matches);
   const guardrails = detectGuardrails(question);
-  const confidence = getConfidence(retrieval.matches.map((match) => match.score));
+  const confidence = getConfidence(
+    retrieval.matches.map((match) => match.score),
+  );
   const stages: AdvisorStage[] = [
     {
       stage: "reflect",
@@ -217,7 +133,8 @@ export async function answerArchiveQuestion(
     stages.push({
       stage: "draft",
       status: "skipped",
-      summary: "Drafting skipped because the request hit a protected or unsupported claim category.",
+      summary:
+        "Drafting skipped because the request hit a protected or unsupported claim category.",
     });
     stages.push({
       stage: "guardrails",
@@ -231,7 +148,7 @@ export async function answerArchiveQuestion(
     });
 
     const isAdviceRequest = guardrails.some((guardrail) =>
-      ["medical", "financial", "legal", "mental-health"].includes(guardrail)
+      ["medical", "financial", "legal", "mental-health"].includes(guardrail),
     );
 
     return {
@@ -243,7 +160,10 @@ export async function answerArchiveQuestion(
         ? "I can summarize what the archive records, but I should not turn family memories into medical, financial, legal, or crisis advice. Please use a qualified professional for real-world guidance."
         : "I cannot infer or reveal sensitive personal details that are not explicitly preserved as grounded archive evidence. Add a verified source or ask about a recorded memory instead.",
       citations,
-      guardrails: [...guardrails, ...(isAdviceRequest ? ["high-risk-domain"] : [])],
+      guardrails: [
+        ...guardrails,
+        ...(isAdviceRequest ? ["high-risk-domain"] : []),
+      ],
       retrievalTerms: retrieval.queryTerms,
       confidence,
       stages,
@@ -279,43 +199,23 @@ export async function answerArchiveQuestion(
     };
   }
 
-  let answer = templateAnswer(question, retrieval.matches, retrieval.focusPersonName);
-  let mode: AdvisorResponse["mode"] = "template";
+  let answer = templateAnswer(
+    question,
+    retrieval.matches,
+    retrieval.focusPersonName,
+  );
+  const mode: AdvisorResponse["mode"] = "template";
   stages.push({
     stage: "draft",
     status: "completed",
     summary: "Created a grounded draft from the top retrieved memories.",
   });
 
-  if (process.env.OLLAMA_ENABLE !== "false") {
-    const ollamaAnswer = await maybeGenerateWithOllama(
-      question,
-      retrieval.focusPersonName,
-      citations,
-      history
-    );
-    if (ollamaAnswer) {
-      answer = ollamaAnswer;
-      mode = "ollama";
-    }
-  }
-
-  if (mode === "template" && process.env.GROQ_API_KEY) {
-    const groqAnswer = await maybeGenerateWithGroq(
-      question,
-      retrieval.focusPersonName,
-      citations
-    );
-    if (groqAnswer) {
-      answer = groqAnswer;
-      mode = "ollama";
-    }
-  }
-
   stages.push({
     stage: "guardrails",
     status: "completed",
-    summary: "Checked for high-risk advice categories and evidence sufficiency.",
+    summary:
+      "Checked for high-risk advice categories and evidence sufficiency.",
   });
 
   if (confidence === "low") {
