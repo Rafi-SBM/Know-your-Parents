@@ -3272,3 +3272,245 @@ button.tag:hover {
     padding: 22px 18px;
   }
 }
+.book-workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.book-controls {
+  padding: 24px;
+  position: sticky;
+  top: 96px;
+  max-height: calc(100dvh - 120px);
+  overflow: auto;
+}
+.book-controls > h2 {
+  font-size: 21px;
+  margin-bottom: 24px;
+  font-weight: 400;
+}
+.book-selection {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.book-selection legend {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.selection-actions {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 10px;
+}
+.selection-actions .text-button {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.book-selection .checkbox-label {
+  align-items: flex-start;
+  margin: 12px 0;
+  font-size: 12px;
+  gap: 10px;
+}
+.book-selection input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.book-selection small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.book-story-selection {
+  max-height: 250px;
+  overflow: auto;
+}
+.book-controls .checkbox-label {
+  font-size: 12px;
+}
+.book-controls .button {
+  font-size: 12px;
+  padding-inline: 18px;
+}
+.book-preview {
+  min-width: 0;
+  background: #f1f3f4;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.book-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.book-preview .book-print {
+  background: white;
+  box-shadow: 0 1px 6px #3c40431a;
+  padding: 40px;
+  overflow-wrap: anywhere;
+}
+.book-preview .book-cover {
+  min-height: 650px;
+}
+.book-preview .book-cover h2 {
+  font-size: 38px;
+  line-height: 1.25;
+}
+.book-preview .book-cover .book-kicker {
+  font-size: 10px;
+}
+.book-preview .book-chapter h2 {
+  font-size: 28px;
+}
+.book-preview .book-cover p {
+  font-size: 16px;
+}
+.book-preview .book-story h3 {
+  font-size: 22px;
+}
+.tree-person strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 1200px) {
+  .book-workspace {
+    grid-template-columns: 1fr;
+  }
+  .book-controls {
+    position: static;
+    max-height: none;
+  }
+  .book-controls .editor-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .book-controls .status-message,
+  .book-controls .tiny-muted {
+    grid-column: 1/-1;
+  }
+  .book-story-selection {
+    max-height: 240px;
+  }
+  .book-preview .book-print {
+    max-width: 780px;
+  }
+}
+@media (max-width: 500px) {
+  .book-controls {
+    padding: 22px 18px;
+  }
+  .book-controls .editor-form {
+    display: flex;
+    gap: 22px;
+  }
+  .book-preview {
+    padding: 12px;
+  }
+  .book-preview .book-print {
+    padding: 24px 18px;
+  }
+  .book-preview .book-cover {
+    padding: 40px 0;
+    min-height: 500px;
+  }
+  .book-preview .book-cover h2 {
+    font-size: 32px;
+  }
+  .book-preview .book-chapter h2 {
+    font-size: 26px;
+  }
+  .book-preview .book-story h3 {
+    font-size: 21px;
+  }
+  .book-preview .book-narrative {
+    font-size: 15px;
+  }
+  .book-preview .book-events > div {
+    gap: 12px;
+    flex-direction: column;
+  }
+  .book-preview-label {
+    font-size: 11px;
+  }
+  .book-preview .book-cover .book-counts {
+    font-size: 11px;
+  }
+}
+@media print {
+  .app-header,
+  .workspace-sidebar,
+  .workspace-footnote,
+  .mobile-bottom,
+  .book-controls,
+  .book-preview-label,
+  .page-heading,
+  .offline-banner,
+  .skip-link {
+    display: none !important;
+  }
+  body,
+  .workspace {
+    background: white !important;
+  }
+  .workspace-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block;
+  }
+  .workspace-content {
+    padding: 0 !important;
+    border-radius: 0;
+    max-width: none;
+    display: block;
+  }
+  .book-workspace {
+    display: block;
+  }
+  .book-preview {
+    border: 0;
+    background: white;
+    padding: 0;
+  }
+  .book-preview .book-print {
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+  }
+  .book-preview .book-cover {
+    min-height: 235mm;
+    border: 0;
+    break-after: page;
+  }
+  .book-preview .book-cover h2 {
+    font-size: 42px;
+  }
+  .book-chapter {
+    break-before: page;
+  }
+  .book-photo {
+    break-inside: avoid;
+  }
+  .book-photo img {
+    max-height: 165mm;
+  }
+  .book-story h3,
+  .book-chapter-heading {
+    break-after: avoid;
+  }
+  .book-print p {
+    orphans: 3;
+    widows: 3;
+  }
+}

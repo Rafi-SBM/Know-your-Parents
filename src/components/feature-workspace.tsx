@@ -4,7 +4,14 @@ import { InterviewWorkspace } from "./interview-workspace";
 import { FamilyTreeWorkspace } from "./family-tree-workspace";
 import { PhotoStoriesWorkspace } from "./photo-stories-workspace";
 import { TranscriptionWorkspace } from "./transcription-workspace";
+import { FamilyBookWorkspace } from "./family-book-workspace";
 export const FEATURE_PAGES = {
+  "/archive/book": {
+    title: "Family book",
+    description:
+      "Choose the people and memories for a printable book. Export and printing stay on this device.",
+    component: FamilyBookWorkspace,
+  },
   "/archive/transcribe": {
     title: "Offline transcription",
     description:

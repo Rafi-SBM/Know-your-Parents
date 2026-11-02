@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import {
   BookOpen,
+  BookCopy,
   Network,
   Mic,
   AudioLines,
@@ -29,6 +30,7 @@ const items = [
   ["/archive/ask", "Ask your archive", MessageCircle],
   ["/archive/interview", "Guided interview", Mic],
   ["/archive/transcribe", "Transcribe audio", AudioLines],
+  ["/archive/book", "Family book", BookCopy],
 ] as const;
 
 export function ArchiveMark() {

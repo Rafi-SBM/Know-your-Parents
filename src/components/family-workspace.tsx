@@ -479,6 +479,10 @@ export function FamilyWorkspace({
               <Headphones size={18} />
               Transcribe a recording <ArrowRight size={16} />
             </Link>
+            <Link href="/archive/book">
+              <BookOpen size={18} />
+              Create a family book <ArrowRight size={16} />
+            </Link>
           </div>
           <div className="archive-summary" aria-label="Archive summary">
             <Link href="/archive/people">
