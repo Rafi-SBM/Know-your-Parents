@@ -3,7 +3,14 @@ import { WorkspaceShell } from "./workspace-shell";
 import { InterviewWorkspace } from "./interview-workspace";
 import { FamilyTreeWorkspace } from "./family-tree-workspace";
 import { PhotoStoriesWorkspace } from "./photo-stories-workspace";
+import { TranscriptionWorkspace } from "./transcription-workspace";
 export const FEATURE_PAGES = {
+  "/archive/transcribe": {
+    title: "Offline transcription",
+    description:
+      "Turn a recording into searchable text, without sending it anywhere.",
+    component: TranscriptionWorkspace,
+  },
   "/archive/photos": {
     title: "Photo stories",
     description:

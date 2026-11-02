@@ -4,6 +4,7 @@ import {
   BookOpen,
   Network,
   Mic,
+  AudioLines,
   Users,
   Images,
   Camera,
@@ -27,6 +28,7 @@ const items = [
   ["/archive/timeline", "Timeline", History],
   ["/archive/ask", "Ask your archive", MessageCircle],
   ["/archive/interview", "Guided interview", Mic],
+  ["/archive/transcribe", "Transcribe audio", AudioLines],
 ] as const;
 
 export function ArchiveMark() {

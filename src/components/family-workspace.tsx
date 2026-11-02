@@ -475,6 +475,10 @@ export function FamilyWorkspace({
               <Images size={18} />
               Add a photo story <ArrowRight size={16} />
             </Link>
+            <Link href="/archive/transcribe">
+              <Headphones size={18} />
+              Transcribe a recording <ArrowRight size={16} />
+            </Link>
           </div>
           <div className="archive-summary" aria-label="Archive summary">
             <Link href="/archive/people">

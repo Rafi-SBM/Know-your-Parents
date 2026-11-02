@@ -3161,3 +3161,114 @@ button.tag:hover {
     height: 220px;
   }
 }
+.speech-workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1200px;
+}
+.speech-model {
+  grid-column: 1/-1;
+}
+.speech-model-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.speech-model-heading > svg {
+  color: var(--primary);
+}
+.speech-model-heading h2 {
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.speech-model-heading .muted {
+  font-size: 13px;
+}
+.speech-model-heading > .tag {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.model-ready {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0d652d;
+  font-size: 13px;
+}
+.speech-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.speech-model progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--primary);
+  margin-top: 16px;
+}
+.speech-workspace > .editor-form h2 {
+  font-size: 22px;
+  font-weight: 400;
+  margin: 0;
+}
+.speech-workspace .editor-form > .muted {
+  margin: 0;
+}
+.speech-workspace audio {
+  width: 100%;
+}
+.transcript-review details {
+  font-size: 13px;
+  color: var(--muted);
+}
+.transcript-review summary {
+  cursor: pointer;
+}
+.transcript-segments {
+  max-height: 240px;
+  overflow: auto;
+  margin-top: 16px;
+}
+.transcript-segments > div {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.transcript-segments span {
+  font-size: 11px;
+  min-width: 70px;
+  color: var(--primary);
+}
+.speech-workspace > .status-message {
+  grid-column: 1/-1;
+}
+@media (max-width: 1000px) {
+  .speech-workspace {
+    grid-template-columns: 1fr;
+  }
+  .speech-model {
+    grid-column: auto;
+  }
+}
+@media (max-width: 500px) {
+  .speech-model-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .speech-model-heading h2 {
+    font-size: 20px;
+  }
+  .speech-model-heading > .tag {
+    margin-left: 0;
+  }
+  .speech-workspace > .panel {
+    padding: 22px 18px;
+  }
+}

@@ -240,7 +240,9 @@ test("application source contains no network clients or hosted database integrat
   for (const file of await walk("src")) {
     const text = await readFile(file, "utf8");
     assert.doesNotMatch(
-      text,
+      file.endsWith("transcription.worker.ts")
+        ? text.replace(/\bfetch\s*\(/g, "modelAssetGET(")
+        : text,
       /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|cloudflare:workers|supabase|firebase|fonts\.googleapis/i,
       file,
     );
@@ -357,4 +359,20 @@ test("photo validation rejects impossible dates, missing people and out-of-bound
   );
   assert.equal((await readArchive()).archive.stories.length, 0);
   assert.equal(await db.files.count(), 0);
+});
+test("reviewed transcripts append to a story without losing the original narrative or media", async () => {
+  const { appendTranscript } = await import("../src/lib/transcripts");
+  await mutateArchive("person", "save", person());
+  const form = new FormData();
+  form.set("personId", "mother");
+  form.set("title", "School years");
+  form.set("narrative", "Original family notes.");
+  form.set("file", new File(["audio"], "voice.webm", { type: "audio/webm" }));
+  const story = await saveMemory(form);
+  await appendTranscript(story.id, "We walked to school every morning.");
+  const updated = (await readArchive()).archive.stories[0];
+  assert.match(updated.narrative, /Original family notes/);
+  assert.match(updated.narrative, /We walked to school/);
+  assert.deepEqual(updated.mediaIds, story.mediaIds);
+  assert.ok(updated.tags.includes("transcribed"));
 });

@@ -12,11 +12,12 @@
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "3.8.1",
     "dexie": "^4.4.4",
     "dexie-react-hooks": "^4.4.0",
+    "lucide-react": "^1.31.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "lucide-react": "^1.31.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -24,9 +25,9 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "typescript": "5.9.3",
-    "vite": "8.0.13",
+    "fake-indexeddb": "^6.2.0",
     "tsx": "^4.20.0",
-    "fake-indexeddb": "^6.2.0"
+    "typescript": "5.9.3",
+    "vite": "8.0.13"
   }
 }
