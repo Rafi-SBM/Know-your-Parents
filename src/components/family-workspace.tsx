@@ -46,6 +46,8 @@ import { ArchiveIllustration } from "./archive-illustration";
 import { WorkspaceShell } from "./workspace-shell";
 import { ArchiveWelcome } from "./landing-page";
 import { BackupPanel } from "./backup-panel";
+import { ParentModeSettings } from "./accessibility-controls";
+import { usePreference } from "@/lib/device-preferences";
 import type {
   FamilyArchive,
   Person,
@@ -218,6 +220,7 @@ export function FamilyWorkspace({
   initialTag?: string;
 }) {
   const router = useRouter();
+  const [parentMode] = usePreference("parent-mode", false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -464,6 +467,24 @@ export function FamilyWorkspace({
       {message && <Status error={error}>{message}</Status>}
       {page === "home" && (
         <>
+          {parentMode && (
+            <div className="parent-home-actions">
+              <Link className="parent-action" href="/archive/interview">
+                <Mic size={30} />
+                <span>
+                  Tell a story<small>One question at a time</small>
+                </span>
+                <ArrowRight size={23} />
+              </Link>
+              <Link className="parent-action" href="/archive/memories">
+                <Headphones size={30} />
+                <span>
+                  Listen to memories<small>Return to your saved stories</small>
+                </span>
+                <ArrowRight size={23} />
+              </Link>
+            </div>
+          )}
           {!archive.stories.length && (
             <ArchiveWelcome hasPeople={Boolean(archive.people.length)} />
           )}
@@ -1863,6 +1884,7 @@ function Settings({
   }
   return (
     <div className="settings-grid">
+      <ParentModeSettings />
       <section className="panel">
         <span className="eyebrow">General</span>
         <h2>Archive name</h2>

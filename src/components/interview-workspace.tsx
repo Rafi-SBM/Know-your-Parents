@@ -14,6 +14,7 @@ import type { InterviewDraft } from "@/lib/interview-types";
 import { BlobAudio, VoiceRecorder } from "./voice-recorder";
 import { useRouter } from "@/lib/navigation";
 import Link from "@/lib/navigation";
+import { usePreference } from "@/lib/device-preferences";
 export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
   const [selected, setSelected] = useState("");
   const [personId, setPersonId] = useState(archive.people[0]?.id || "");
@@ -177,6 +178,7 @@ function InterviewSession({
   back: () => void;
 }) {
   const router = useRouter();
+  const [parentMode] = usePreference("parent-mode", false);
   const topic = interviewTopic(draft.topicId)!;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -194,17 +196,25 @@ function InterviewSession({
     (a) => a.text.trim() || a.clips.length,
   ).length;
   async function move(next: number) {
-    await updateInterviewAnswer(draft.id, questionId, { text });
-    await db.interviews.update(draft.id, {
-      questionIndex: next,
-      updatedAt: new Date().toISOString(),
-    });
-    setIndex(next);
-    setText(
-      draft.answers.find((a) => a.questionId === topic.questions[next][0])
-        ?.text || "",
-    );
-    setRecordingKey((k) => k + 1);
+    setBusy(true);
+    setError("");
+    try {
+      await updateInterviewAnswer(draft.id, questionId, { text });
+      await db.interviews.update(draft.id, {
+        questionIndex: next,
+        updatedAt: new Date().toISOString(),
+      });
+      setIndex(next);
+      setText(
+        draft.answers.find((a) => a.questionId === topic.questions[next][0])
+          ?.text || "",
+      );
+      setRecordingKey((k) => k + 1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save this answer.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function finish() {
     setBusy(true);
@@ -271,22 +281,28 @@ function InterviewSession({
             </button>
           </div>
         ))}
-        <label className="field">
-          Answer or notes
-          <textarea
-            rows={6}
-            value={text}
-            maxLength={100000}
-            onChange={(e) => {
-              const next = e.target.value;
-              setText(next);
-              void updateInterviewAnswer(draft.id, questionId, {
-                text: next,
-              }).catch((e) => setError(e.message));
-            }}
-            placeholder="Write their answer here. This draft saves as you type."
-          />
-        </label>
+        <details
+          className="interview-notes"
+          open={parentMode ? undefined : true}
+        >
+          <summary hidden={!parentMode}>Write or edit notes</summary>
+          <label className="field">
+            Answer or notes
+            <textarea
+              rows={6}
+              value={text}
+              maxLength={100000}
+              onChange={(e) => {
+                const next = e.target.value;
+                setText(next);
+                void updateInterviewAnswer(draft.id, questionId, {
+                  text: next,
+                }).catch((e) => setError(e.message));
+              }}
+              placeholder="Write their answer here. This draft saves as you type."
+            />
+          </label>
+        </details>
         <div className="session-navigation">
           <button
             className="button secondary"

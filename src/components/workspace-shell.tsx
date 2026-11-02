@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import archiveMarkUrl from "@/assets/family-mark.svg";
 import { BackupReminder, LastBackupDate } from "./backup-panel";
+import { ParentModeToggle } from "./accessibility-controls";
+import { usePreference } from "@/lib/device-preferences";
 import {
   BookOpen,
   BookCopy,
@@ -60,6 +62,7 @@ export function WorkspaceShell({
   action?: React.ReactNode;
 }) {
   const location = useLocation();
+  const [parentMode] = usePreference("parent-mode", false);
   const path = location.pathname === "/" ? "/archive" : location.pathname;
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -73,7 +76,9 @@ export function WorkspaceShell({
     router.push(`/archive/search?q=${encodeURIComponent(query.trim())}`);
   }
   return (
-    <div className="workspace">
+    <div
+      className={`workspace ${parentMode ? "parent-mode" : ""} ${path === "/archive/interview" ? "interview-mode" : ""}`}
+    >
       <header className="app-header">
         <button
           className="icon-button menu-toggle"
@@ -121,6 +126,7 @@ export function WorkspaceShell({
           <HardDrive size={20} />
           <span>Saved on this device</span>
         </Link>
+        <ParentModeToggle />
         <Link
           href="/settings"
           className="icon-button header-settings"
@@ -145,17 +151,28 @@ export function WorkspaceShell({
           <span>Add memory</span>
         </Link>
         <nav aria-label="Archive navigation">
-          {items.map(([href, label, Icon]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={path === href ? "page" : undefined}
-              className={`nav-item ${path === href ? "active" : ""}`}
-            >
-              <Icon size={22} />
-              <span>{label}</span>
-            </Link>
-          ))}
+          {items
+            .filter(
+              ([href]) =>
+                !parentMode ||
+                [
+                  "/archive",
+                  "/archive/memories",
+                  "/archive/people",
+                  "/archive/interview",
+                ].includes(href),
+            )
+            .map(([href, label, Icon]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={path === href ? "page" : undefined}
+                className={`nav-item ${path === href ? "active" : ""}`}
+              >
+                <Icon size={22} />
+                <span>{label}</span>
+              </Link>
+            ))}
         </nav>
         <div className="sidebar-divider" />
         <Link
