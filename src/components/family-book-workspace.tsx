@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { Download, Printer, BookOpen } from "lucide-react";
 import type { FamilyArchive } from "@/lib/archive-types";
@@ -96,10 +97,10 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
   return (
     <div className="book-workspace">
       <aside className="panel book-controls">
-        <h2>Create a family book</h2>
+        <h2>{tr("Create a family book")}</h2>
         <div className="editor-form">
           <label className="field">
-            Book title
+            {tr("Book title")}
             <input
               maxLength={200}
               value={options.title}
@@ -109,7 +110,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             />
           </label>
           <label className="field">
-            Subtitle
+            {tr("Subtitle")}
             <input
               maxLength={300}
               value={options.subtitle}
@@ -119,7 +120,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             />
           </label>
           <fieldset className="book-selection">
-            <legend>People</legend>
+            <legend>{tr("People")}</legend>
             <div className="selection-actions">
               <button
                 type="button"
@@ -131,14 +132,14 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                   })
                 }
               >
-                Select all
+                {tr("Select all")}
               </button>
               <button
                 type="button"
                 className="text-button"
                 onClick={() => setOptions({ ...options, personIds: [] })}
               >
-                Clear
+                {tr("Clear")}
               </button>
             </div>
             {archive.people.length ? (
@@ -156,12 +157,15 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               ))
             ) : (
               <p className="tiny-muted">
-                Add people to your archive to create a book.
+                {tr("Add people to your archive to create a book.")}
               </p>
             )}
           </fieldset>
           <fieldset className="book-selection">
-            <legend>Memories ({eligible.length})</legend>
+            <legend>
+              {tr("Memories (")}
+              {eligible.length})
+            </legend>
             <div className="selection-actions">
               <button
                 type="button"
@@ -173,14 +177,14 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                   })
                 }
               >
-                Select all
+                {tr("Select all")}
               </button>
               <button
                 type="button"
                 className="text-button"
                 onClick={() => setOptions({ ...options, storyIds: [] })}
               >
-                Clear
+                {tr("Clear")}
               </button>
             </div>
             <div className="book-story-selection">
@@ -204,11 +208,13 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               ))}
             </div>
             {!eligible.length && (
-              <p className="tiny-muted">No memories for the selected people.</p>
+              <p className="tiny-muted">
+                {tr("No memories for the selected people.")}
+              </p>
             )}
           </fieldset>
           <fieldset className="book-selection">
-            <legend>Favourite moments</legend>
+            <legend>{tr("Favourite moments")}</legend>
             <div className="book-story-selection">
               {archive.stories
                 .filter((story) => options.personIds.includes(story.personId))
@@ -231,9 +237,9 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                 )}
             </div>
             <p className="tiny-muted">
-              Choose highlights independently of full memories. Audio clips play
-              in the downloaded HTML book; printed copies show the quote and
-              recording times.
+              {tr(
+                "Choose highlights independently of full memories. Audio clips play in the downloaded HTML book; printed copies show the quote and recording times.",
+              )}
             </p>
           </fieldset>
           <label className="checkbox-label">
@@ -244,7 +250,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                 setOptions({ ...options, includePhotos: e.target.checked })
               }
             />
-            Include photographs
+            {tr("Include photographs")}
           </label>
           <label className="checkbox-label">
             <input
@@ -254,11 +260,12 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                 setOptions({ ...options, includeTimeline: e.target.checked })
               }
             />
-            Include family milestones
+            {tr("Include family milestones")}
           </label>
           <p className="tiny-muted">
-            Only selected people, memories, and highlights appear in the book.
-            Original recordings remain in the archive.
+            {tr(
+              "Only selected people, memories, and highlights appear in the book. Original recordings remain in the archive.",
+            )}
           </p>
           <button
             className="button primary"
@@ -266,7 +273,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             onClick={() => window.print()}
           >
             <Printer size={17} />
-            Print / save PDF
+            {tr("Print / save PDF")}
           </button>
           <button
             className="button secondary"
@@ -274,16 +281,16 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             onClick={download}
           >
             <Download size={17} />
-            {busy ? "Preparing book…" : "Download printable book"}
+            {busy ? tr("Preparing book…") : tr("Download printable book")}
           </button>
           <p className="tiny-muted">
-            The downloaded HTML book includes its photos and selected short
-            audio clips, and opens offline. Use your browser’s Print command to
-            save it as a PDF.
+            {tr(
+              "The downloaded HTML book includes its photos and selected short audio clips, and opens offline. Use your browser’s Print command to save it as a PDF.",
+            )}
           </p>
           {error && (
             <p className="status-message error" role="alert">
-              {error}
+              {tr(error)}
             </p>
           )}
         </div>
@@ -292,17 +299,18 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
         <div className="book-preview-label">
           <BookOpen size={18} />
           <span>
-            Book preview · {chapters.length} people · {storyCount} memories
+            {tr("Book preview ·")} {chapters.length} {tr("people ·")}{" "}
+            {storyCount} {tr("memories")}
           </span>
         </div>
         <style>{BOOK_CSS.replaceAll("body{", ".book-print{")}</style>
         <div className="book-print">
           <section className="book-cover">
-            <span className="book-kicker">A family archive</span>
+            <span className="book-kicker">{tr("A family archive")}</span>
             <h2>{options.title || "Our family stories"}</h2>
             <p>{options.subtitle}</p>
             <span className="book-counts">
-              {chapters.length} people · {storyCount} memories
+              {chapters.length} {tr("people ·")} {storyCount} {tr("memories")}
             </span>
           </section>
           {chapters.map(({ person, stories, events, highlights }) => (
@@ -322,7 +330,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                     !person.isLiving
                       ? person.deathDate
                         ? `Died ${person.deathDate.slice(0, 10)}`
-                        : "In memory"
+                        : tr("In memory")
                       : "",
                   ]
                     .filter(Boolean)
@@ -360,11 +368,11 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               ))}
               {highlights.length > 0 && (
                 <section className="book-highlights">
-                  <h3>Favourite moments</h3>
+                  <h3>{tr("Favourite moments")}</h3>
                   {highlights.map(({ story, favourite }) => (
                     <aside className="book-highlight" key={favourite.id}>
                       <span className="book-story-meta">
-                        Favourite moment · {story.title}
+                        {tr("Favourite moment ·")} {story.title}
                       </span>
                       {favourite.quote && (
                         <blockquote>{favourite.quote}</blockquote>
@@ -374,7 +382,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                         favourite.start !== undefined &&
                         favourite.end !== undefined && (
                           <p className="book-story-meta">
-                            Audio highlight ·{" "}
+                            {tr("Audio highlight ·")}{" "}
                             <bdi>
                               {speechTime(favourite.start)}–
                               {speechTime(favourite.end)}
@@ -387,7 +395,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
               )}
               {events.length > 0 && (
                 <section className="book-events">
-                  <h3>Milestones</h3>
+                  <h3>{tr("Milestones")}</h3>
                   {events.map((e) => (
                     <div key={e.id}>
                       <time>{e.date?.slice(0, 10) || "Undated"}</time>
@@ -402,8 +410,9 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
             </section>
           ))}
           <footer className="book-endnote">
-            A copy of the stories selected from your family archive. Original
-            recordings remain in the archive.
+            {tr(
+              "A copy of the stories selected from your family archive. Original recordings remain in the archive.",
+            )}
           </footer>
         </div>
       </section>

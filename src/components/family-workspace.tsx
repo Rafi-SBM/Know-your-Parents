@@ -1,4 +1,5 @@
-"use client";
+import { tr } from "@/lib/i18n";
+("use client");
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "@/lib/navigation";
 import { useRouter } from "@/lib/navigation";
@@ -50,6 +51,7 @@ import { ParentModeSettings } from "./accessibility-controls";
 import { TranscriptMatches, SavedTranscript } from "./moment-player";
 import { FavouriteEditor } from "./favourites-workspace";
 import { usePreference } from "@/lib/device-preferences";
+import { LanguageSettings } from "./language-selector";
 import type {
   FamilyArchive,
   Person,
@@ -117,11 +119,11 @@ function Empty({
   return (
     <div className="empty-state">
       <ArchiveIllustration />
-      <h2>{title}</h2>
-      <p>{body}</p>
+      <h2>{tr(title)}</h2>
+      <p>{tr(body)}</p>
       {href && (
         <Link className="button primary" href={href}>
-          {label}
+          {tr(label)}
           <ArrowRight size={16} />
         </Link>
       )}
@@ -153,12 +155,12 @@ function Modal({
       }}
     >
       <div className="dialog-heading">
-        <h2>{title}</h2>
+        <h2>{tr(title)}</h2>
         <button
           type="button"
           className="icon-button"
           onClick={close}
-          aria-label="Close dialog"
+          aria-label={tr("Close dialog")}
         >
           <X size={21} />
         </button>
@@ -182,13 +184,13 @@ function PersonSelect({
 }) {
   return (
     <label className="field">
-      {label}
+      {tr(label)}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={!all}
       >
-        <option value="">{all ? "Everyone" : "Choose a person"}</option>
+        <option value="">{all ? tr("Everyone") : tr("Choose a person")}</option>
         {people.map((p) => (
           <option key={p.id} value={p.id}>
             {name(p)}
@@ -373,7 +375,7 @@ export function FamilyWorkspace({
         <div className="memory-body">
           <div className="memory-person">
             <span className={`small-avatar tone-${index % 4}`}>
-              {p ? initials(p) : "F"}
+              {p ? initials(p) : tr("F")}
             </span>
             {name(p)}
             <span className="memory-date">{date(s.capturedAt)}</span>
@@ -444,7 +446,7 @@ export function FamilyWorkspace({
         ["home", "memories"].includes(page) ? (
           <Link className="button primary" href="/archive/capture">
             <Plus size={17} />
-            Add memory
+            {tr("Add memory")}
           </Link>
         ) : page === "people" ? (
           <button
@@ -452,7 +454,7 @@ export function FamilyWorkspace({
             onClick={() => setPersonEditor(null)}
           >
             <Plus size={17} />
-            Add a person
+            {tr("Add a person")}
           </button>
         ) : page === "timeline" ? (
           <button
@@ -461,12 +463,12 @@ export function FamilyWorkspace({
             disabled={!archive.people.length}
           >
             <Plus size={17} />
-            Add a milestone
+            {tr("Add a milestone")}
           </button>
         ) : undefined
       }
     >
-      {message && <Status error={error}>{message}</Status>}
+      {message && <Status error={error}>{tr(message)}</Status>}
       {page === "home" && (
         <>
           {parentMode && (
@@ -474,14 +476,16 @@ export function FamilyWorkspace({
               <Link className="parent-action" href="/archive/interview">
                 <Mic size={30} />
                 <span>
-                  Tell a story<small>One question at a time</small>
+                  {tr("Tell a story")}
+                  <small>{tr("One question at a time")}</small>
                 </span>
                 <ArrowRight size={23} />
               </Link>
               <Link className="parent-action" href="/archive/memories">
                 <Headphones size={30} />
                 <span>
-                  Listen to memories<small>Return to your saved stories</small>
+                  {tr("Listen to memories")}
+                  <small>{tr("Return to your saved stories")}</small>
                 </span>
                 <ArrowRight size={23} />
               </Link>
@@ -493,53 +497,53 @@ export function FamilyWorkspace({
           <div className="feature-shortcuts">
             <Link href="/archive/interview">
               <Mic size={18} />
-              Start a guided interview <ArrowRight size={16} />
+              {tr("Start a guided interview")} <ArrowRight size={16} />
             </Link>
             <Link href="/archive/tree">
               <Users size={18} />
-              Explore family tree <ArrowRight size={16} />
+              {tr("Explore family tree")} <ArrowRight size={16} />
             </Link>
             <Link href="/archive/photos">
               <Images size={18} />
-              Add a photo story <ArrowRight size={16} />
+              {tr("Add a photo story")} <ArrowRight size={16} />
             </Link>
             <Link href="/archive/transcribe">
               <Headphones size={18} />
-              Transcribe a recording <ArrowRight size={16} />
+              {tr("Transcribe a recording")} <ArrowRight size={16} />
             </Link>
             <Link href="/archive/book">
               <BookOpen size={18} />
-              Create a family book <ArrowRight size={16} />
+              {tr("Create a family book")} <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="archive-summary" aria-label="Archive summary">
+          <div className="archive-summary" aria-label={tr("Archive summary")}>
             <Link href="/archive/people">
               <Users size={19} />
               <strong>{archive.people.length}</strong>{" "}
-              {archive.people.length === 1 ? "person" : "people"}
+              {archive.people.length === 1 ? tr("person") : tr("people")}
             </Link>
             <Link href="/archive/memories">
               <Images size={19} />
               <strong>{archive.stories.length}</strong>{" "}
-              {archive.stories.length === 1 ? "memory" : "memories"}
+              {archive.stories.length === 1 ? tr("memory") : tr("memories")}
             </Link>
             <Link href="/archive/timeline">
               <History size={19} />
               <strong>{archive.events.length}</strong>{" "}
-              {archive.events.length === 1 ? "milestone" : "milestones"}
+              {archive.events.length === 1 ? tr("milestone") : tr("milestones")}
             </Link>
             <span>
               <HardDrive size={17} />
-              Stored locally
+              {tr("Stored locally")}
             </span>
           </div>
           {archive.stories.length > 0 && (
             <div className="section-heading">
               <div>
-                <h2>Recent memories</h2>
+                <h2>{tr("Recent memories")}</h2>
               </div>
               <Link href="/archive/memories">
-                All memories <ArrowRight size={16} />
+                {tr("All memories")} <ArrowRight size={16} />
               </Link>
             </div>
           )}
@@ -552,9 +556,9 @@ export function FamilyWorkspace({
             <div className="section-heading">
               <h2>
                 <Lightbulb size={21} />
-                Conversation starters
+                {tr("Conversation starters")}
               </h2>
-              <span>Something to ask next time</span>
+              <span>{tr("Something to ask next time")}</span>
             </div>
             <div className="question-grid">
               {[
@@ -568,9 +572,9 @@ export function FamilyWorkspace({
                   className="question-card"
                 >
                   <span>{topic}</span>
-                  <h3>{question}</h3>
+                  <h3>{tr(question)}</h3>
                   <span className="question-action">
-                    Use question <ArrowRight size={17} />
+                    {tr("Use question")} <ArrowRight size={17} />
                   </span>
                 </Link>
               ))}
@@ -582,7 +586,7 @@ export function FamilyWorkspace({
         <>
           {!archive.people.length ? (
             <Empty
-              title="Add the people in your stories"
+              title={tr("Add the people in your stories")}
               body="Create a profile for a parent, grandparent, or anyone you want to remember."
             />
           ) : (
@@ -608,11 +612,13 @@ export function FamilyWorkspace({
                   <p className="muted">
                     {p.birthDate
                       ? `Born ${date(p.birthDate)}`
-                      : "Birthday not added"}
+                      : tr("Birthday not added")}
                     {p.birthPlace ? ` · ${p.birthPlace}` : ""}
                   </p>
                   {!p.isLiving && (
-                    <span className="tag memorial">In loving memory</span>
+                    <span className="tag memorial">
+                      {tr("In loving memory")}
+                    </span>
                   )}
                   <p className="person-bio">
                     {p.biography ||
@@ -621,7 +627,7 @@ export function FamilyWorkspace({
                   <div className="person-relations">
                     {p.parentIds.length > 0 && (
                       <p>
-                        Parents:{" "}
+                        {tr("Parents:")}{" "}
                         {p.parentIds
                           .map((id) => name(peopleById.get(id)))
                           .join(", ")}
@@ -629,7 +635,7 @@ export function FamilyWorkspace({
                     )}
                     {p.spouseIds.length > 0 && (
                       <p>
-                        Partner:{" "}
+                        {tr("Partner:")}{" "}
                         {p.spouseIds
                           .map((id) => name(peopleById.get(id)))
                           .join(", ")}
@@ -637,7 +643,7 @@ export function FamilyWorkspace({
                     )}
                     {p.childIds.length > 0 && (
                       <p>
-                        Children:{" "}
+                        {tr("Children:")}{" "}
                         {p.childIds
                           .map((id) => name(peopleById.get(id)))
                           .join(", ")}
@@ -647,7 +653,7 @@ export function FamilyWorkspace({
                   <div className="person-card-footer">
                     <Link href={`/archive/memories?personId=${p.id}`}>
                       {p.storyIds.length}{" "}
-                      {p.storyIds.length === 1 ? "memory" : "memories"}{" "}
+                      {p.storyIds.length === 1 ? tr("memory") : tr("memories")}{" "}
                       <ArrowRight size={14} />
                     </Link>
                     <button
@@ -665,8 +671,9 @@ export function FamilyWorkspace({
           )}
           <div className="gentle-note">
             <Heart size={18} />
-            Connect family profiles by adding parents, children, or a partner
-            when you edit a person.
+            {tr(
+              "Connect family profiles by adding parents, children, or a partner when you edit a person.",
+            )}
           </div>
         </>
       )}
@@ -678,7 +685,7 @@ export function FamilyWorkspace({
                 className={`filter-pill ${!tag ? "active" : ""}`}
                 onClick={() => setTag("")}
               >
-                All memories <span>{archive.stories.length}</span>
+                {tr("All memories")} <span>{archive.stories.length}</span>
               </button>
               {archive.tags.map((t) => (
                 <button
@@ -704,8 +711,8 @@ export function FamilyWorkspace({
             <Empty
               title={
                 archive.stories.length
-                  ? "No matching memories"
-                  : "No memories yet"
+                  ? tr("No matching memories")
+                  : tr("No memories yet")
               }
               body={
                 archive.stories.length
@@ -739,7 +746,8 @@ export function FamilyWorkspace({
               <div className="section-heading">
                 <h2>
                   {matches.length}{" "}
-                  {matches.length === 1 ? "memory" : "memories"} found
+                  {matches.length === 1 ? tr("memory") : tr("memories")}{" "}
+                  {tr("found")}
                 </h2>
               </div>
               {matches.length ? (
@@ -755,7 +763,8 @@ export function FamilyWorkspace({
                         <p>{m.excerpt}</p>
                         <span className="source-label">
                           <FileText size={13} />
-                          From your saved memories <ArrowRight size={15} />
+                          {tr("From your saved memories")}{" "}
+                          <ArrowRight size={15} />
                         </span>
                       </button>
                       <TranscriptMatches
@@ -768,24 +777,24 @@ export function FamilyWorkspace({
                 </div>
               ) : (
                 <Empty
-                  title="No matching stories"
+                  title={tr("No matching stories")}
                   body="Try a name, a shorter phrase, a place, or a topic from your archive."
                 />
               )}
             </>
           ) : (
             <div className="search-suggestions">
-              <p className="muted">Try a topic</p>
+              <p className="muted">{tr("Try a topic")}</p>
               {["childhood", "family traditions", "school", "first job"].map(
                 (q) => (
                   <button
-                    key={q}
+                    key={tr(q)}
                     className="filter-pill"
                     onClick={() =>
                       router.push(`/archive/search?q=${encodeURIComponent(q)}`)
                     }
                   >
-                    {q}
+                    {tr(q)}
                     <ArrowRight size={13} />
                   </button>
                 ),
@@ -801,17 +810,18 @@ export function FamilyWorkspace({
               <span className="assistant-icon">
                 <MessageIcon />
               </span>
-              <h2>What would you like to know?</h2>
+              <h2>{tr("What would you like to know?")}</h2>
               <p>
-                I look through the memories you’ve saved and bring back their
-                own words. When a story isn’t here, I’ll tell you.
+                {tr(
+                  "I look through the memories you’ve saved and bring back their own words. When a story isn’t here, I’ll tell you.",
+                )}
               </p>
             </div>
             {chat.map((c, i) => (
               <div key={i} className="chat-turn">
                 <p className="user-question">{c.question}</p>
                 <div className="assistant-response">
-                  <span className="eyebrow">FROM YOUR ARCHIVE</span>
+                  <span className="eyebrow">{tr("FROM YOUR ARCHIVE")}</span>
                   <p className="answer-text">{c.response.answer}</p>
                   {c.response.citations.length > 0 && (
                     <div className="citations">
@@ -836,7 +846,7 @@ export function FamilyWorkspace({
             {busy && (
               <p className="loading-line">
                 <Loader2 className="spin" size={17} />
-                Looking through your memories…
+                {tr("Looking through your memories…")}
               </p>
             )}
             <div ref={bottomRef} />
@@ -850,44 +860,46 @@ export function FamilyWorkspace({
               />
               <div className="ask-input">
                 <input
-                  aria-label="Ask your archive"
+                  aria-label={tr("Ask your archive")}
                   value={question}
                   maxLength={2000}
                   onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="What would you like to know?"
+                  placeholder={tr("What would you like to know?")}
                   required
                 />
                 <button
                   className="button primary"
                   disabled={busy || !question.trim()}
                 >
-                  Ask <ArrowRight size={16} />
+                  {tr("Ask")} <ArrowRight size={16} />
                 </button>
               </div>
               <p className="tiny-muted">
                 <LockKeyhole size={11} />
-                Answers use saved stories. Search and answers run entirely on
-                this device.
+                {tr(
+                  "Answers use saved stories. Search and answers run entirely on this device.",
+                )}
               </p>
             </form>
           </div>
           <aside className="ask-aside">
-            <span className="eyebrow">Suggestions</span>
-            <h3>Try a question</h3>
+            <span className="eyebrow">{tr("Suggestions")}</span>
+            <h3>{tr("Try a question")}</h3>
             {[
               "What was childhood like?",
               "What family traditions should we keep?",
               "Tell me about their first job.",
             ].map((q) => (
               <button key={q} onClick={() => setQuestion(q)}>
-                {q}
+                {tr(q)}
                 <ArrowRight size={15} />
               </button>
             ))}
             <div className="gentle-note">
               <ShieldCheck size={20} />
-              Every answer leads back to a memory. Your archive never invents a
-              family story.
+              {tr(
+                "Every answer leads back to a memory. Your archive never invents a family story.",
+              )}
             </div>
           </aside>
         </div>
@@ -912,7 +924,7 @@ export function FamilyWorkspace({
       )}
       {personEditor !== undefined && (
         <Modal
-          title={personEditor ? "Edit person" : "Add person"}
+          title={personEditor ? tr("Edit person") : tr("Add person")}
           close={() => setPersonEditor(undefined)}
         >
           <PersonForm
@@ -923,11 +935,11 @@ export function FamilyWorkspace({
               if (await mutate("person", "save", p)) setPersonEditor(undefined);
             }}
           />
-          {message && <Status error={error}>{message}</Status>}
+          {message && <Status error={error}>{tr(message)}</Status>}
         </Modal>
       )}
       {viewed && (
-        <Modal title="Memory details" close={() => setSelectedStory("")}>
+        <Modal title={tr("Memory details")} close={() => setSelectedStory("")}>
           <article className="story-detail">
             <p className="eyebrow">
               {name(peopleById.get(viewed.personId))} ·{" "}
@@ -967,10 +979,10 @@ export function FamilyWorkspace({
               ))}
             </div>
             <p className="tiny-muted">
-              Narrated by{" "}
+              {tr("Narrated by")}{" "}
               {viewed.narratorName || name(peopleById.get(viewed.personId))} ·{" "}
-              {viewed.privacy === "private" ? "Private" : "Family"} label ·
-              Stored on this device.
+              {viewed.privacy === "private" ? tr("Private") : tr("Family")}{" "}
+              {tr("label · Stored on this device.")}
             </p>
             <div className="form-actions">
               <button
@@ -981,7 +993,7 @@ export function FamilyWorkspace({
                 }}
               >
                 <Pencil size={15} />
-                Edit memory
+                {tr("Edit memory")}
               </button>
               <button
                 className="button danger-quiet"
@@ -989,14 +1001,17 @@ export function FamilyWorkspace({
                 disabled={busy}
               >
                 <Trash2 size={15} />
-                Remove
+                {tr("Remove")}
               </button>
             </div>
           </article>
         </Modal>
       )}
       {storyEditor && (
-        <Modal title="Edit this memory" close={() => setStoryEditor(null)}>
+        <Modal
+          title={tr("Edit this memory")}
+          close={() => setStoryEditor(null)}
+        >
           <StoryForm
             story={storyEditor}
             people={archive.people}
@@ -1005,12 +1020,16 @@ export function FamilyWorkspace({
               if (await mutate("story", "save", s)) setStoryEditor(null);
             }}
           />
-          {message && <Status error={error}>{message}</Status>}
+          {message && <Status error={error}>{tr(message)}</Status>}
         </Modal>
       )}
       {eventEditor !== undefined && (
         <Modal
-          title={eventEditor ? "Edit this milestone" : "Add a family milestone"}
+          title={
+            eventEditor
+              ? tr("Edit this milestone")
+              : tr("Add a family milestone")
+          }
           close={() => setEventEditor(undefined)}
         >
           <EventForm
@@ -1021,7 +1040,7 @@ export function FamilyWorkspace({
               if (await mutate("event", "save", e)) setEventEditor(undefined);
             }}
           />
-          {message && <Status error={error}>{message}</Status>}
+          {message && <Status error={error}>{tr(message)}</Status>}
         </Modal>
       )}
     </WorkspaceShell>
@@ -1071,18 +1090,18 @@ function PersonForm({
     >
       <div className="field-grid">
         <label className="field">
-          First name
+          {tr("First name")}
           <input
             autoFocus
             required
             maxLength={100}
             value={p.givenName}
             onChange={(e) => field("givenName", e.target.value)}
-            placeholder="Their first name"
+            placeholder={tr("Their first name")}
           />
         </label>
         <label className="field">
-          Last name <span className="optional">optional</span>
+          {tr("Last name")} <span className="optional">{tr("optional")}</span>
           <input
             maxLength={100}
             value={p.familyName}
@@ -1092,15 +1111,15 @@ function PersonForm({
       </div>
       <div className="field-grid">
         <label className="field">
-          Relationship to you
+          {tr("Relationship to you")}
           <input
             value={p.relationshipToYou || ""}
             onChange={(e) => field("relationshipToYou", e.target.value)}
-            placeholder="Mother, grandfather, chosen family…"
+            placeholder={tr("Mother, grandfather, chosen family…")}
           />
         </label>
         <label className="field">
-          Birthday <span className="optional">optional</span>
+          {tr("Birthday")} <span className="optional">{tr("optional")}</span>
           <input
             type="date"
             value={p.birthDate?.slice(0, 10) || ""}
@@ -1112,20 +1131,20 @@ function PersonForm({
         </label>
       </div>
       <label className="field">
-        Place of birth
+        {tr("Place of birth")}
         <input
           value={p.birthPlace || ""}
           onChange={(e) => field("birthPlace", e.target.value)}
-          placeholder="City, town, or village"
+          placeholder={tr("City, town, or village")}
         />
       </label>
       <label className="field">
-        A little about them
+        {tr("A little about them")}
         <textarea
           rows={3}
           value={p.biography || ""}
           onChange={(e) => field("biography", e.target.value)}
-          placeholder="Add a short biography"
+          placeholder={tr("Add a short biography")}
         />
       </label>
       <label className="checkbox-label">
@@ -1134,11 +1153,12 @@ function PersonForm({
           checked={!p.isLiving}
           onChange={(e) => field("isLiving", !e.target.checked)}
         />
-        This is a memorial profile
+        {tr("This is a memorial profile")}
       </label>
       {!p.isLiving && (
         <label className="field">
-          Date of passing <span className="optional">optional</span>
+          {tr("Date of passing")}{" "}
+          <span className="optional">{tr("optional")}</span>
           <input
             type="date"
             min={p.birthDate?.slice(0, 10)}
@@ -1152,9 +1172,9 @@ function PersonForm({
       )}
       {people.some((x) => x.id !== p.id) && (
         <div className="relationships">
-          <h3>Connect their family</h3>
+          <h3>{tr("Connect their family")}</h3>
           <p className="tiny-muted">
-            Select all that apply. Connections work in both directions.
+            {tr("Select all that apply. Connections work in both directions.")}
           </p>
           {(["parentIds", "spouseIds", "childIds"] as const).map((key, i) => (
             <label key={key} className="field">
@@ -1182,7 +1202,7 @@ function PersonForm({
         </div>
       )}
       <button className="button primary" disabled={busy}>
-        {busy ? "Saving…" : "Save family member"}
+        {busy ? tr("Saving…") : tr("Save family member")}
         <Check size={16} />
       </button>
     </form>
@@ -1220,7 +1240,7 @@ function StoryForm({
       }}
     >
       <label className="field">
-        Title
+        {tr("Title")}
         <input
           autoFocus
           required
@@ -1235,7 +1255,7 @@ function StoryForm({
         onChange={(id) => setS({ ...s, personId: id })}
       />
       <label className="field">
-        Their story
+        {tr("Their story")}
         <textarea
           required
           rows={8}
@@ -1245,23 +1265,23 @@ function StoryForm({
         />
       </label>
       <label className="field">
-        Topics, separated by commas
+        {tr("Topics, separated by commas")}
         <input value={tags} onChange={(e) => setTags(e.target.value)} />
       </label>
       <label className="field">
-        Privacy label
+        {tr("Privacy label")}
         <select
           value={s.privacy}
           onChange={(e) =>
             setS({ ...s, privacy: e.target.value as Story["privacy"] })
           }
         >
-          <option value="private">Private</option>
-          <option value="family">Family</option>
+          <option value="private">{tr("Private")}</option>
+          <option value="family">{tr("Family")}</option>
         </select>
       </label>
       <button disabled={busy} className="button primary">
-        {busy ? "Saving…" : "Save changes"}
+        {busy ? tr("Saving…") : tr("Save changes")}
       </button>
     </form>
   );
@@ -1301,7 +1321,7 @@ function EventForm({
       />
       <div className="field-grid">
         <label className="field">
-          Milestone type
+          {tr("Milestone type")}
           <select
             value={v.type}
             onChange={(e) =>
@@ -1324,7 +1344,7 @@ function EventForm({
           </select>
         </label>
         <label className="field">
-          When?
+          {tr("When?")}
           <input
             type="date"
             required
@@ -1335,25 +1355,25 @@ function EventForm({
         </label>
       </div>
       <label className="field">
-        What happened?
+        {tr("What happened?")}
         <textarea
           required
           autoFocus
           rows={3}
           value={v.description}
           onChange={(e) => setV({ ...v, description: e.target.value })}
-          placeholder="Describe the milestone"
+          placeholder={tr("Describe the milestone")}
         />
       </label>
       <label className="field">
-        Where? <span className="optional">optional</span>
+        {tr("Where?")} <span className="optional">{tr("optional")}</span>
         <input
           value={v.place || ""}
           onChange={(e) => setV({ ...v, place: e.target.value })}
         />
       </label>
       <button className="button primary" disabled={busy || !people.length}>
-        {busy ? "Saving…" : "Save milestone"}
+        {busy ? tr("Saving…") : tr("Save milestone")}
       </button>
     </form>
   );
@@ -1480,15 +1500,17 @@ function Capture({
         <span className="saved-check">
           <Check size={35} />
         </span>
-        <p className="eyebrow">Saved on this device</p>
-        <h2>Memory saved</h2>
-        <p>Your memory and any attachment have been saved on this device.</p>
+        <p className="eyebrow">{tr("Saved on this device")}</p>
+        <h2>{tr("Memory saved")}</h2>
+        <p>
+          {tr("Your memory and any attachment have been saved on this device.")}
+        </p>
         <div className="form-actions">
           <Link
             className="button primary"
             href={`/archive/memories?storyId=${savedId}`}
           >
-            View memory <ArrowRight size={17} />
+            {tr("View memory")} <ArrowRight size={17} />
           </Link>
           <button
             className="button secondary"
@@ -1497,7 +1519,7 @@ function Capture({
               setFile(null);
             }}
           >
-            Add another memory
+            {tr("Add another memory")}
           </button>
         </div>
       </div>
@@ -1505,7 +1527,7 @@ function Capture({
   if (!archive.people.length)
     return (
       <Empty
-        title="Add a person first"
+        title={tr("Add a person first")}
         body="Create a family member’s profile before adding their memories."
         href="/archive/people"
         label="Add your first person"
@@ -1520,7 +1542,7 @@ function Capture({
             {prompt}
           </blockquote>
         )}
-        <span className="eyebrow">Memory details</span>
+        <span className="eyebrow">{tr("Memory details")}</span>
         <PersonSelect
           people={archive.people}
           value={personId}
@@ -1528,16 +1550,17 @@ function Capture({
           label="Who is this memory about?"
         />
         <label className="field">
-          Title
+          {tr("Title")}
           <input
             name="title"
             required
             maxLength={500}
-            placeholder="Add a title"
+            placeholder={tr("Add a title")}
           />
         </label>
         <label className="field">
-          Story <span className="optional">or add an attachment below</span>
+          {tr("Story")}{" "}
+          <span className="optional">{tr("or add an attachment below")}</span>
           <textarea
             name="narrative"
             rows={7}
@@ -1545,11 +1568,11 @@ function Capture({
             placeholder={
               prompt
                 ? `Ask: “${prompt}”\n\nKeep their answer here, in their own words…`
-                : "Write the memory in your own words, or add a transcript."
+                : tr("Write the memory in your own words, or add a transcript.")
             }
           />
         </label>
-        <span className="eyebrow capture-step">Attachments</span>
+        <span className="eyebrow capture-step">{tr("Attachments")}</span>
         <div className="capture-tools">
           <button
             type="button"
@@ -1561,9 +1584,11 @@ function Capture({
             <strong>
               {recording
                 ? `Stop · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-                : "Record audio"}
+                : tr("Record audio")}
             </strong>
-            <span>{recording ? "Recording…" : "Use your microphone"}</span>
+            <span>
+              {recording ? tr("Recording…") : tr("Use your microphone")}
+            </span>
           </button>
           <button
             type="button"
@@ -1572,8 +1597,8 @@ function Capture({
             className="capture-tool"
           >
             <Upload size={22} />
-            <strong>Add a file</strong>
-            <span>Photo, audio, video, or text · 25 MB</span>
+            <strong>{tr("Add a file")}</strong>
+            <span>{tr("Photo, audio, video, or text · 25 MB")}</span>
           </button>
           <input
             ref={fileRef}
@@ -1588,12 +1613,12 @@ function Capture({
             <div>
               <FileText size={17} />
               <span>
-                {file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB
+                {file.name} · {(file.size / 1024 / 1024).toFixed(1)} {tr("MB")}
               </span>
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Remove attachment"
+                aria-label={tr("Remove attachment")}
                 onClick={() => setFile(null)}
               >
                 <X size={17} />
@@ -1601,23 +1626,27 @@ function Capture({
             </div>
             {file.type.startsWith("audio/") && <audio controls src={preview} />}{" "}
             {file.type.startsWith("image/") && (
-              <img src={preview} alt="Your selected attachment" />
+              <img src={preview} alt={tr("Your selected attachment")} />
             )}
             {file.type.startsWith("video/") && <video controls src={preview} />}
           </div>
         )}
         <p className="tiny-muted">
-          Photos, recordings, and PDFs are preserved as attachments. Add their
-          description or transcript above for search; plain text files are
-          indexed automatically.
+          {tr(
+            "Photos, recordings, and PDFs are preserved as attachments. Add their description or transcript above for search; plain text files are indexed automatically.",
+          )}
         </p>
         <div className="field-grid">
           <label className="field">
-            Topics <span className="optional">comma separated</span>
-            <input name="tags" placeholder="childhood, home, traditions" />
+            {tr("Topics")}{" "}
+            <span className="optional">{tr("comma separated")}</span>
+            <input
+              name="tags"
+              placeholder={tr("childhood, home, traditions")}
+            />
           </label>
           <label className="field">
-            Told by <span className="optional">optional</span>
+            {tr("Told by")} <span className="optional">{tr("optional")}</span>
             <input
               name="narratorName"
               placeholder={name(archive.people.find((p) => p.id === personId))}
@@ -1625,7 +1654,7 @@ function Capture({
           </label>
         </div>
         <label className="field">
-          Privacy label
+          {tr("Privacy label")}
           <select
             name="privacy"
             defaultValue={
@@ -1634,33 +1663,35 @@ function Capture({
                 : "family"
             }
           >
-            <option value="family">Family memory</option>
-            <option value="private">Private memory</option>
+            <option value="family">{tr("Family memory")}</option>
+            <option value="private">{tr("Private memory")}</option>
           </select>
         </label>
         <p className="tiny-muted">
           <LockKeyhole size={12} />
-          Labels help you organize. All memories are visible only to you on this
-          device.
+          {tr(
+            "Labels help you organize. All memories are visible only to you on this device.",
+          )}
         </p>
-        {message && <Status error>{message}</Status>}
+        {message && <Status error>{tr(message)}</Status>}
         <button
           disabled={busy || recording}
           className="button primary capture-submit"
         >
           {busy ? <Loader2 size={17} className="spin" /> : <Check size={17} />}{" "}
-          {busy ? "Saving memory…" : "Save memory"}
+          {busy ? tr("Saving memory…") : tr("Save memory")}
         </button>
       </form>
       <aside className="capture-aside">
         <Lightbulb size={28} />
-        <h2>Need an idea?</h2>
+        <h2>{tr("Need an idea?")}</h2>
         <p>
-          Ask one question and give them time to answer. Everyday details often
-          make the best stories.
+          {tr(
+            "Ask one question and give them time to answer. Everyday details often make the best stories.",
+          )}
         </p>
         <div className="prompt-stack">
-          <h3>Questions to try</h3>
+          <h3>{tr("Questions to try")}</h3>
           {[
             "What did Sundays look like growing up?",
             "Who taught you something you still carry?",
@@ -1670,7 +1701,8 @@ function Capture({
           ))}
         </div>
         <span className="aside-signoff">
-          <Heart size={16} />A short conversation is a good start.
+          <Heart size={16} />
+          {tr("A short conversation is a good start.")}
         </span>
       </aside>
     </div>
@@ -1738,8 +1770,9 @@ function Timeline({
           label="Follow a life"
         />
         <p className="tiny-muted">
-          Milestones you add are exact. Dates found in story text are marked
-          approximate.
+          {tr(
+            "Milestones you add are exact. Dates found in story text are marked approximate.",
+          )}
         </p>
       </div>
       {records.length ? (
@@ -1761,14 +1794,14 @@ function Timeline({
                     <span>
                       <button
                         className="icon-button"
-                        aria-label="Edit milestone"
+                        aria-label={tr("Edit milestone")}
                         onClick={() => edit(r.event!)}
                       >
                         <Pencil size={15} />
                       </button>
                       <button
                         className="icon-button danger"
-                        aria-label="Remove milestone"
+                        aria-label={tr("Remove milestone")}
                         onClick={() => remove(r.id)}
                       >
                         <Trash2 size={15} />
@@ -1778,7 +1811,7 @@ function Timeline({
                 </div>
                 <h3>{r.title}</h3>
                 <p className="muted">
-                  {r.date ? date(r.date) : "Date unknown"}
+                  {r.date ? date(r.date) : tr("Date unknown")}
                   {r.place ? ` · ${r.place}` : ""}
                 </p>
                 {r.person?.birthDate &&
@@ -1795,7 +1828,7 @@ function Timeline({
         </div>
       ) : (
         <Empty
-          title="No milestones yet"
+          title={tr("No milestones yet")}
           body="Add a birthday to a person’s profile, preserve a dated story, or add your first milestone."
         />
       )}
@@ -1833,6 +1866,10 @@ function Settings({
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(archive.owner.displayName);
+  useEffect(
+    () => setTitle(archive.owner.displayName),
+    [archive.archiveId, archive.owner.displayName],
+  );
   const [incoming, setIncoming] = useState<FamilyArchive | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1856,7 +1893,9 @@ function Settings({
   async function restore(fileName: string) {
     if (
       !confirm(
-        "Return to this version? A backup of your current archive will be saved first.",
+        tr(
+          "Return to this version? A backup of your current archive will be saved first.",
+        ),
       )
     )
       return;
@@ -1876,7 +1915,9 @@ function Settings({
     if (
       !incoming ||
       !confirm(
-        "Replace your archive with this file? Your current archive will be kept as a backup.",
+        tr(
+          "Replace your archive with this file? Your current archive will be kept as a backup.",
+        ),
       )
     )
       return;
@@ -1894,10 +1935,11 @@ function Settings({
   }
   return (
     <div className="settings-grid">
+      <LanguageSettings />
       <ParentModeSettings />
       <section className="panel">
-        <span className="eyebrow">General</span>
-        <h2>Archive name</h2>
+        <span className="eyebrow">{tr("General")}</span>
+        <h2>{tr("Archive name")}</h2>
         <form
           className="editor-form"
           onSubmit={async (e) => {
@@ -1907,7 +1949,7 @@ function Settings({
           }}
         >
           <label className="field">
-            Archive name
+            {tr("Archive name")}
             <input
               required
               maxLength={200}
@@ -1916,7 +1958,7 @@ function Settings({
             />
           </label>
           <button className="button secondary" disabled={busy}>
-            Save name
+            {tr("Save name")}
           </button>
         </form>
         <div className="integrity-block">
@@ -1924,26 +1966,26 @@ function Settings({
           <div>
             <strong>
               {integrity
-                ? "Your archive is verified"
-                : "Integrity check failed"}
+                ? tr("Your archive is verified")
+                : tr("Integrity check failed")}
             </strong>
-            <p>Checked with a SHA-256 fingerprint.</p>
+            <p>{tr("Checked with a SHA-256 fingerprint.")}</p>
           </div>
           <span className={`verified-dot ${integrity ? "" : "failed"}`} />
         </div>
         <details className="hash-details">
-          <summary>View archive fingerprint</summary>
+          <summary>{tr("View archive fingerprint")}</summary>
           <code>{hash}</code>
         </details>
       </section>
       <BackupPanel archive={archive} />
       <section className="panel">
-        <span className="eyebrow">Other export formats</span>
-        <h2>Download your archive</h2>
+        <span className="eyebrow">{tr("Other export formats")}</span>
+        <h2>{tr("Download your archive")}</h2>
         <p className="muted">
-          These files are not password-protected. Download an open JSON archive
-          with your attachments included. CSV gives you a spreadsheet of your
-          records.
+          {tr(
+            "These files are not password-protected. Download an open JSON archive with your attachments included. CSV gives you a spreadsheet of your records.",
+          )}
         </p>
         <div className="export-actions">
           <button
@@ -1967,7 +2009,7 @@ function Settings({
             }}
           >
             <Download size={16} />
-            {busy ? "Preparing…" : "Download full archive"}
+            {busy ? tr("Preparing…") : tr("Download full archive")}
           </button>
           <button
             className="button secondary"
@@ -1980,20 +2022,22 @@ function Settings({
             }
           >
             <FileText size={16} />
-            Export CSV
+            {tr("Export CSV")}
           </button>
         </div>
         <p className="tiny-muted">
-          Keep a copy somewhere safe. Large media archives can take a moment to
-          download.
+          {tr(
+            "Keep a copy somewhere safe. Large media archives can take a moment to download.",
+          )}
         </p>
       </section>
       <section className="panel">
-        <span className="eyebrow">Import</span>
-        <h2>Import an archive</h2>
+        <span className="eyebrow">{tr("Import")}</span>
+        <h2>{tr("Import an archive")}</h2>
         <p className="muted">
-          Restore from an exported JSON file. You’ll review its contents before
-          replacing anything.
+          {tr(
+            "Restore from an exported JSON file. You’ll review its contents before replacing anything.",
+          )}
         </p>
         <input
           type="file"
@@ -2011,14 +2055,15 @@ function Settings({
           onClick={() => fileRef.current?.click()}
         >
           <Upload size={16} />
-          Choose an archive
+          {tr("Choose an archive")}
         </button>
         {incoming && (
           <div className="import-preview">
             <strong>{incoming.owner.displayName}</strong>
             <p>
-              {incoming.people.length} people · {incoming.stories.length}{" "}
-              memories · {incoming.media.length} attachments
+              {incoming.people.length} {tr("people ·")}{" "}
+              {incoming.stories.length} {tr("memories ·")}{" "}
+              {incoming.media.length} {tr("attachments")}
             </p>
             <div className="form-actions">
               <button
@@ -2026,26 +2071,28 @@ function Settings({
                 className="button primary"
                 onClick={commitImport}
               >
-                {busy ? "Importing…" : "Replace with this archive"}
+                {busy ? tr("Importing…") : tr("Replace with this archive")}
               </button>
               <button
                 className="button secondary"
                 onClick={() => setIncoming(null)}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </div>
         )}
       </section>
       <section className="panel">
-        <span className="eyebrow">Backups</span>
+        <span className="eyebrow">{tr("Backups")}</span>
         <h2>
-          Earlier versions <span className="count">{backups.length}</span>
+          {tr("Earlier versions")}{" "}
+          <span className="count">{backups.length}</span>
         </h2>
         <p className="muted">
-          Every change saves the previous archive. Your latest 100 versions are
-          kept automatically.
+          {tr(
+            "Every change saves the previous archive. Your latest 100 versions are kept automatically.",
+          )}
         </p>
         {backups.length ? (
           <div className="backup-list">
@@ -2056,40 +2103,41 @@ function Settings({
                     {new Date(b.createdAt).toLocaleString("en-IN", {
                       timeZone: "Asia/Kolkata",
                     })}{" "}
-                    IST
+                    {tr("IST")}
                   </strong>
-                  <small>{(b.sizeBytes / 1024).toFixed(1)} KB</small>
+                  <small>
+                    {(b.sizeBytes / 1024).toFixed(1)} {tr("KB")}
+                  </small>
                 </div>
                 <button
                   className="text-button"
                   disabled={busy}
                   onClick={() => restore(b.fileName)}
                 >
-                  Restore <ArrowRight size={14} />
+                  {tr("Restore")} <ArrowRight size={14} />
                 </button>
               </div>
             ))}
           </div>
         ) : (
           <p className="tiny-muted">
-            Your first backup appears after your first change.
+            {tr("Your first backup appears after your first change.")}
           </p>
         )}
       </section>
       <section className="panel privacy-panel">
         <LockKeyhole size={27} />
         <div>
-          <h2>Your data stays on this device</h2>
+          <h2>{tr("Your data stays on this device")}</h2>
           <p>
-            Your records, recordings, and backups stay in this browser’s local
-            database. Nothing is uploaded. Clearing browser data removes them,
-            so keep a downloaded backup. Privacy labels organize stories; they
-            do not share them.
+            {tr(
+              "Your records, recordings, and backups stay in this browser’s local database. Nothing is uploaded. Clearing browser data removes them, so keep a downloaded backup. Privacy labels organize stories; they do not share them.",
+            )}
           </p>
           <StorageStatus />
         </div>
       </section>
-      {message && <Status>{message}</Status>}
+      {message && <Status>{tr(message)}</Status>}
     </div>
   );
 }
@@ -2104,8 +2152,10 @@ function StorageStatus() {
     <div className="storage-status">
       <p className="tiny-muted">
         {persisted
-          ? "Persistent device storage is enabled."
-          : "Download regular backups. Browser storage can be cleared by you or your browser."}
+          ? tr("Persistent device storage is enabled.")
+          : tr(
+              "Download regular backups. Browser storage can be cleared by you or your browser.",
+            )}
       </p>
       <button
         className="button secondary"
@@ -2125,9 +2175,9 @@ function StorageStatus() {
           );
         }}
       >
-        Protect device storage
+        {tr("Protect device storage")}
       </button>
-      {status && <Status>{status}</Status>}
+      {status && <Status>{tr(status)}</Status>}
     </div>
   );
 }

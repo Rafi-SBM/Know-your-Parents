@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useMemo, useRef, useState } from "react";
 import { Minus, Plus, Users, ArrowRight, CalendarDays } from "lucide-react";
 import type { FamilyArchive } from "@/lib/archive-types";
@@ -30,13 +31,14 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
     return (
       <div className="empty-state">
         <Users size={48} />
-        <h2>Your family tree starts with a person</h2>
+        <h2>{tr("Your family tree starts with a person")}</h2>
         <p>
-          Add profiles and connect them as parents, children, or partners. Every
-          person will have a place in the tree.
+          {tr(
+            "Add profiles and connect them as parents, children, or partners. Every person will have a place in the tree.",
+          )}
         </p>
         <Link href="/archive/people" className="button primary">
-          Add a person <Plus size={17} />
+          {tr("Add a person")} <Plus size={17} />
         </Link>
       </div>
     );
@@ -47,17 +49,17 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           <div className="tree-legend">
             <span>
               <i />
-              Parent / child
+              {tr("Parent / child")}
             </span>
             <span>
               <i className="dashed" />
-              Partner
+              {tr("Partner")}
             </span>
           </div>
           <div className="tree-zoom">
             <button
               className="icon-button"
-              aria-label="Zoom out"
+              aria-label={tr("Zoom out")}
               onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))}
               disabled={zoom <= 0.5}
             >
@@ -66,13 +68,13 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
             <button
               className="text-button"
               onClick={() => setZoom(1)}
-              aria-label="Reset tree zoom"
+              aria-label={tr("Reset tree zoom")}
             >
               {Math.round(zoom * 100)}%
             </button>
             <button
               className="icon-button"
-              aria-label="Zoom in"
+              aria-label={tr("Zoom in")}
               onClick={() => setZoom((z) => Math.min(1.6, z + 0.1))}
               disabled={zoom >= 1.6}
             >
@@ -84,7 +86,9 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           className="tree-scroll"
           tabIndex={0}
           role="region"
-          aria-label="Interactive family tree; scroll to see all family members"
+          aria-label={tr(
+            "Interactive family tree; scroll to see all family members",
+          )}
         >
           <div
             style={{ width: layout.width * zoom, height: layout.height * zoom }}
@@ -152,8 +156,9 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           </div>
         </div>
         <p className="tiny-muted tree-help">
-          Select a person to see their stories and milestones. Edit
-          relationships in People.
+          {tr(
+            "Select a person to see their stories and milestones. Edit relationships in People.",
+          )}
         </p>
       </section>
       {person && (
@@ -165,17 +170,20 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           <h2>{personName(person)}</h2>
           <p className="muted">
             {person.relationshipToYou || "Family member"}
-            {!person.isLiving ? " · In memory" : ""}
+            {!person.isLiving ? tr(" · In memory") : ""}
           </p>
           {person.biography && <p className="person-bio">{person.biography}</p>}
           {person.birthDate && (
             <p className="tiny-muted">
               <CalendarDays size={15} />
-              Born {person.birthDate.slice(0, 10)}
+              {tr("Born")} {person.birthDate.slice(0, 10)}
               {person.birthPlace ? ` · ${person.birthPlace}` : ""}
             </p>
           )}
-          <h3>Memories ({stories.length})</h3>
+          <h3>
+            {tr("Memories (")}
+            {stories.length})
+          </h3>
           {stories.length ? (
             stories.map((s) => (
               <Link
@@ -188,9 +196,12 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
               </Link>
             ))
           ) : (
-            <p className="tiny-muted">No memories added yet.</p>
+            <p className="tiny-muted">{tr("No memories added yet.")}</p>
           )}
-          <h3>Milestones ({events.length})</h3>
+          <h3>
+            {tr("Milestones (")}
+            {events.length})
+          </h3>
           {events.length ? (
             events.map((e) => (
               <div className="profile-event" key={e.id}>
@@ -200,13 +211,13 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
               </div>
             ))
           ) : (
-            <p className="tiny-muted">No milestones added yet.</p>
+            <p className="tiny-muted">{tr("No milestones added yet.")}</p>
           )}
           <Link
             className="button secondary"
             href={`/archive/capture?personId=${person.id}`}
           >
-            Add a memory <Plus size={16} />
+            {tr("Add a memory")} <Plus size={16} />
           </Link>
         </aside>
       )}

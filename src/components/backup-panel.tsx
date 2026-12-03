@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Download, LockKeyhole, Upload, X } from "lucide-react";
@@ -7,6 +8,7 @@ import {
   encryptBackup,
   decryptBackup,
   backupReminderDue,
+  backupVersion,
   type BackupReceipt,
 } from "@/lib/encrypted-backup";
 import {
@@ -23,7 +25,7 @@ function receiptKey(archiveId: string) {
 function backupDate(receipt: BackupReceipt | null) {
   return receipt && Number.isFinite(Date.parse(receipt.downloadedAt))
     ? new Date(receipt.downloadedAt).toLocaleString()
-    : "Not downloaded yet";
+    : tr("Not downloaded yet");
 }
 export function BackupPanel({ archive }: { archive: FamilyArchive }) {
   const router = useRouter();
@@ -51,7 +53,11 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
     setBusy(true);
     try {
       const content = await createPortableBackup();
-      const version = JSON.parse(content).archive.updatedAt;
+      const portable = JSON.parse(content);
+      const version = backupVersion(
+        portable.archive.updatedAt,
+        portable.drafts,
+      );
       const encrypted = await encryptBackup(content, password);
       downloadFile(
         encrypted,
@@ -102,17 +108,17 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
       <div className="backup-heading">
         <LockKeyhole size={25} />
         <div>
-          <span className="eyebrow">Password-protected backups</span>
-          <h2>Keep a private copy</h2>
+          <span className="eyebrow">{tr("Password-protected backups")}</span>
+          <h2>{tr("Keep a private copy")}</h2>
         </div>
       </div>
       <p className="muted">
-        Download an encrypted file with your people, stories, photographs,
-        recordings, and saved interview drafts. Your password and backup stay on
-        this device.
+        {tr(
+          "Download an encrypted file with your people, stories, photographs, recordings, and saved interview drafts. Your password and backup stay on this device.",
+        )}
       </p>
       <p className="backup-date">
-        <strong>Last backup download</strong>
+        <strong>{tr("Last backup download")}</strong>
         <span>{backupDate(receipt)}</span>
       </p>
       <label className="checkbox-label">
@@ -121,11 +127,11 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
           checked={Boolean(reminders)}
           onChange={(event) => setReminders(event.target.checked)}
         />
-        Remind me weekly when my archive has changed
+        {tr("Remind me weekly when my archive has changed")}
       </label>
       <form className="editor-form" onSubmit={download}>
         <label className="field">
-          Backup password
+          {tr("Backup password")}
           <input
             type="password"
             autoComplete="new-password"
@@ -137,7 +143,7 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
           />
         </label>
         <label className="field">
-          Confirm backup password
+          {tr("Confirm backup password")}
           <input
             type="password"
             autoComplete="new-password"
@@ -149,20 +155,20 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
           />
         </label>
         <p className="tiny-muted">
-          Use at least 12 characters. We cannot recover a forgotten password.
-          The password protects the downloaded file; your browser archive stays
-          accessible on this device.
+          {tr(
+            "Use at least 12 characters. We cannot recover a forgotten password. The password protects the downloaded file; your browser archive stays accessible on this device.",
+          )}
         </p>
         <button className="button primary" disabled={busy}>
           <Download size={17} />
-          {busy ? "Preparing…" : "Download encrypted backup"}
+          {busy ? tr("Preparing…") : tr("Download encrypted backup")}
         </button>
       </form>
       <details className="encrypted-restore">
-        <summary>Restore a password-protected backup</summary>
+        <summary>{tr("Restore a password-protected backup")}</summary>
         <form className="editor-form" onSubmit={unlock}>
           <label className="field">
-            Encrypted backup file
+            {tr("Encrypted backup file")}
             <input
               type="file"
               accept=".kypbackup,application/octet-stream"
@@ -176,7 +182,7 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
             />
           </label>
           <label className="field">
-            Backup password
+            {tr("Backup password")}
             <input
               type="password"
               autoComplete="off"
@@ -189,22 +195,22 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
           </label>
           <button className="button secondary" disabled={busy || !file}>
             <Upload size={17} />
-            Unlock and review
+            {tr("Unlock and review")}
           </button>
         </form>
         {incoming && (
           <div className="import-preview">
             <strong>{incoming.archive.owner.displayName}</strong>
             <p>
-              {incoming.archive.people.length} people ·{" "}
-              {incoming.archive.stories.length} memories ·{" "}
-              {incoming.archive.media.length} attachments ·{" "}
-              {incoming.drafts.length} interview drafts
+              {incoming.archive.people.length} {tr("people ·")}{" "}
+              {incoming.archive.stories.length} {tr("memories ·")}{" "}
+              {incoming.archive.media.length} {tr("attachments ·")}{" "}
+              {incoming.drafts.length} {tr("interview drafts")}
             </p>
             <p className="tiny-muted">
-              Replacing the archive keeps its current version in Earlier
-              versions. Existing interview drafts are retained; imported drafts
-              are added without overwriting newer work.
+              {tr(
+                "Replacing the archive keeps its current version in Earlier versions. Existing interview drafts are retained; imported drafts are added without overwriting newer work.",
+              )}
             </p>
             <div className="form-actions">
               <button
@@ -213,7 +219,9 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
                 onClick={async () => {
                   if (
                     !confirm(
-                      "Replace your archive with this decrypted backup? A copy of the current archive will be kept in Earlier versions.",
+                      tr(
+                        "Replace your archive with this decrypted backup? A copy of the current archive will be kept in Earlier versions.",
+                      ),
                     )
                   )
                     return;
@@ -236,14 +244,14 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
                   }
                 }}
               >
-                Restore this backup
+                {tr("Restore this backup")}
               </button>
               <button
                 className="button secondary"
                 disabled={busy}
                 onClick={() => setIncoming(undefined)}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </div>
@@ -251,12 +259,12 @@ export function BackupPanel({ archive }: { archive: FamilyArchive }) {
       </details>
       {message && (
         <p role="status" className="status-message">
-          {message}
+          {tr(message)}
         </p>
       )}
       {error && (
         <p role="alert" className="status-message error">
-          {error}
+          {tr(error)}
         </p>
       )}
     </section>
@@ -272,26 +280,32 @@ function ArchiveBackupReminder({ archive }: { archive: FamilyArchive }) {
     `backup-snooze:${archive.archiveId}`,
     0,
   );
-  const drafts = useLiveQuery(() => db.interviews.count(), []);
+  const drafts = useLiveQuery(() => db.interviews.toArray(), []);
   if (
     !enabled ||
-    !(archive.people.length || archive.stories.length || drafts) ||
-    !backupReminderDue(receipt, archive.updatedAt, Number(snoozedUntil) || 0)
+    !(archive.people.length || archive.stories.length || drafts?.length) ||
+    !backupReminderDue(
+      receipt,
+      backupVersion(archive.updatedAt, drafts || []),
+      Number(snoozedUntil) || 0,
+    )
   )
     return null;
   return (
-    <aside className="backup-reminder" aria-label="Backup reminder">
+    <aside className="backup-reminder" aria-label={tr("Backup reminder")}>
       <LockKeyhole size={21} />
       <div>
-        <strong>Keep a copy of your family’s stories</strong>
-        <p>Last backup download: {backupDate(receipt)}</p>
+        <strong>{tr("Keep a copy of your family’s stories")}</strong>
+        <p>
+          {tr("Last backup download:")} {backupDate(receipt)}
+        </p>
       </div>
       <Link href="/settings" className="text-button">
-        Back up now
+        {tr("Back up now")}
       </Link>
       <button
         className="icon-button"
-        aria-label="Remind me in a week"
+        aria-label={tr("Remind me in a week")}
         onClick={() => snooze(Date.now() + 7 * 86400000)}
       >
         <X size={18} />
@@ -316,7 +330,7 @@ function BackupDateForArchive({ archiveId }: { archiveId: string }) {
   );
   return (
     <span className="sidebar-backup-date">
-      Last backup download
+      {tr("Last backup download")}
       <br />
       <strong>{backupDate(receipt)}</strong>
     </span>

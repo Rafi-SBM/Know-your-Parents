@@ -5,6 +5,7 @@ import {
   encryptBackup,
   decryptBackup,
   backupReminderDue,
+  backupVersion,
 } from "../src/lib/encrypted-backup";
 import {
   db,
@@ -66,6 +67,20 @@ test("backup reminders wait a week, respect snoozing, and ignore an unchanged ar
     false,
   );
 });
+test("backup reminders notice draft changes and ignore draft ordering", () => {
+  const draft = { id: "draft", updatedAt: "2026-11-01T00:00:00Z" };
+  assert.notEqual(
+    backupVersion("same-archive", [draft]),
+    backupVersion("same-archive", [
+      { ...draft, updatedAt: "2026-11-02T00:00:00Z" },
+    ]),
+  );
+  const other = { ...draft, id: "other" };
+  assert.equal(
+    backupVersion("same-archive", [draft, other]),
+    backupVersion("same-archive", [other, draft]),
+  );
+});
 test("complete portable backups restore draft recordings without overwriting later answers", async () => {
   await mutateArchive("person", "save", {
     id: "test-parent",
@@ -90,6 +105,9 @@ test("complete portable backups restore draft recordings without overwriting lat
     },
   });
   const portable = parsePortableBackup(await createPortableBackup());
+  const orphaned = JSON.parse(await createPortableBackup());
+  orphaned.archive.people = [];
+  assert.equal(parsePortableBackup(JSON.stringify(orphaned)).drafts.length, 1);
   assert.equal(
     await portable.drafts[0].answers[0].clips[0].file.text(),
     "fictional audio",

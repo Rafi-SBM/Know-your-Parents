@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { Bookmark } from "lucide-react";
 import { saveFavourite } from "@/lib/favourites";
@@ -27,7 +28,7 @@ export function QuickFavourite({
           setBusy(true);
           try {
             await saveFavourite(storyId, {
-              quote: quote.slice(0, 2000),
+              quote: quote.slice(0, 2000).replace(/[\uD800-\uDBFF]$/u, ""),
               ...(end !== null && end > start && end - start <= 180
                 ? { mediaId, start, end }
                 : {}),
@@ -44,9 +45,9 @@ export function QuickFavourite({
         }}
       >
         <Bookmark size={15} />
-        Save moment
+        {tr("Save moment")}
       </button>
-      {message && <span role="status">{message}</span>}
+      {message && <span role="status">{tr(message)}</span>}
     </div>
   );
 }

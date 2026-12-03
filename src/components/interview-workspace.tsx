@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, ArrowRight, Check, Mic, Trash2, Play } from "lucide-react";
@@ -50,18 +51,19 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
   return (
     <div className="interview-setup">
       <section className="panel">
-        <h2>Start a conversation</h2>
+        <h2>{tr("Start a conversation")}</h2>
         <p className="muted">
-          Choose a person and a topic. You can write answers, record them, or do
-          both.
+          {tr(
+            "Choose a person and a topic. You can write answers, record them, or do both.",
+          )}
         </p>
         <label className="field">
-          Who are you interviewing?
+          {tr("Who are you interviewing?")}
           <select
             value={personId}
             onChange={(e) => setPersonId(e.target.value)}
           >
-            <option value="">Choose a person</option>
+            <option value="">{tr("Choose a person")}</option>
             {archive.people.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.givenName} {p.familyName}
@@ -70,7 +72,7 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
           </select>
         </label>
         <fieldset className="topic-options">
-          <legend>Interview topic</legend>
+          <legend>{tr("Interview topic")}</legend>
           {INTERVIEW_TOPICS.map((t) => (
             <label
               key={t.id}
@@ -85,8 +87,8 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
                 onChange={() => setTopicId(t.id)}
               />
               <span>
-                <strong>{t.title}</strong>
-                <small>{t.description}</small>
+                <strong>{tr(t.title)}</strong>
+                <small>{tr(t.description)}</small>
               </span>
               <span className="count">{t.questions.length}</span>
             </label>
@@ -95,7 +97,7 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
         {!archive.people.length && (
           <p className="muted">
             <Link className="text-button" href="/archive/people">
-              Add a family member first
+              {tr("Add a family member first")}
             </Link>
           </p>
         )}
@@ -104,26 +106,27 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
           disabled={busy || !personId}
           onClick={begin}
         >
-          Start interview <ArrowRight size={17} />
+          {tr("Start interview")} <ArrowRight size={17} />
         </button>
         {error && (
           <p role="alert" className="status-message error">
-            {error}
+            {tr(error)}
           </p>
         )}
       </section>
       <section className="panel">
-        <h2>Continue an interview</h2>
+        <h2>{tr("Continue an interview")}</h2>
         <p className="muted">
-          Draft answers and stopped recordings are saved on this device. Finish
-          an interview to include it in archive exports.
+          {tr(
+            "Draft answers and stopped recordings are saved on this device. Encrypted backups include saved drafts. Plain JSON exports include finished interviews.",
+          )}
         </p>
         {drafts?.length ? (
           <div className="draft-list">
             {drafts.map((d) => (
               <div key={d.id}>
                 <div>
-                  <strong>{interviewTopic(d.topicId)?.title}</strong>
+                  <strong>{tr(interviewTopic(d.topicId)?.title)}</strong>
                   <p>
                     {archive.people.find((p) => p.id === d.personId)
                       ?.givenName || "Choose a person"}{" "}
@@ -132,23 +135,25 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
                       d.answers.filter((a) => a.text.trim() || a.clips.length)
                         .length
                     }{" "}
-                    answers
+                    {tr("answers")}
                   </p>
                 </div>
                 <button
                   className="icon-button"
-                  aria-label={`Resume ${interviewTopic(d.topicId)?.title} interview`}
+                  aria-label={`Resume ${tr(interviewTopic(d.topicId)?.title)} interview`}
                   onClick={() => setSelected(d.id)}
                 >
                   <Play size={19} />
                 </button>
                 <button
                   className="icon-button danger"
-                  aria-label="Delete interview draft"
+                  aria-label={tr("Delete interview draft")}
                   onClick={async () => {
                     if (
                       confirm(
-                        "Delete this interview draft and its recordings? This cannot be undone.",
+                        tr(
+                          "Delete this interview draft and its recordings? This cannot be undone.",
+                        ),
                       )
                     )
                       await db.interviews.delete(d.id);
@@ -161,7 +166,7 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
           </div>
         ) : (
           <p className="tiny-muted">
-            Your saved interview drafts will appear here.
+            {tr("Your saved interview drafts will appear here.")}
           </p>
         )}
       </section>
@@ -221,7 +226,14 @@ function InterviewSession({
     setError("");
     try {
       await updateInterviewAnswer(draft.id, questionId, { text });
-      const ids = await finishInterview(draft.id);
+      const ids = await finishInterview(draft.id, {
+        topic: tr(topic.title),
+        questions: Object.fromEntries(
+          topic.questions.map(([id, question]) => [id, tr(question)]),
+        ),
+        recordedAnswer: tr("Recorded answer to"),
+        sourceTitle: tr("{{topic}} interview", { topic: tr(topic.title) }),
+      });
       router.refresh();
       router.push(`/archive/memories?storyId=${ids[0]}`);
     } catch (e) {
@@ -234,27 +246,73 @@ function InterviewSession({
     <div className="interview-session">
       <button className="text-button" onClick={back} disabled={recordingActive}>
         <ArrowLeft size={17} />
-        All interviews
+        {tr("All interviews")}
       </button>
       <div className="session-header">
         <div>
           <p className="eyebrow">
-            {topic.title} ·{" "}
+            {tr(topic.title)} ·{" "}
             {archive.people.find((p) => p.id === draft.personId)?.givenName}
           </p>
           <h2>
-            Question {index + 1} of {topic.questions.length}
+            {tr("Question {{current}} of {{total}}", {
+              current: index + 1,
+              total: topic.questions.length,
+            })}
           </h2>
         </div>
-        <span className="tag">{answered} answered</span>
+        <span className="tag">
+          {tr("{{count}} answered", { count: answered })}
+        </span>
       </div>
       <progress
         value={index + 1}
         max={topic.questions.length}
-        aria-label="Interview progress"
+        aria-label={tr("Interview progress")}
       />
+      {!archive.people.some((person) => person.id === draft.personId) && (
+        <section className="panel editor-form">
+          <h3>{tr("Choose a family member for this draft")}</h3>
+          <p className="muted">
+            {tr(
+              "Its original profile is not in this archive. Your answers and recordings are still saved. Choose a person before finishing.",
+            )}
+          </p>
+          <label className="field">
+            {tr("Family member")}
+            <select
+              value=""
+              disabled={recordingActive}
+              onChange={(event) =>
+                void db.interviews
+                  .update(draft.id, {
+                    personId: event.target.value,
+                    updatedAt: new Date().toISOString(),
+                  })
+                  .catch((e) =>
+                    setError(
+                      e instanceof Error
+                        ? e.message
+                        : "Could not save this answer.",
+                    ),
+                  )
+              }
+            >
+              <option value="">{tr("Choose a person")}</option>
+              {archive.people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.givenName} {person.familyName}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Link className="text-button" href="/archive/people">
+            {tr("Add a family member first")}
+          </Link>
+        </section>
+      )}
       <section className="panel interview-question">
-        <h3>{question}</h3>
+        <h3>{tr(question)}</h3>
         <VoiceRecorder
           onActiveChange={setRecordingActive}
           key={recordingKey}
@@ -269,9 +327,9 @@ function InterviewSession({
             <BlobAudio blob={c.file} />
             <button
               className="icon-button danger"
-              aria-label="Remove answer recording"
+              aria-label={tr("Remove answer recording")}
               onClick={() => {
-                if (confirm("Remove this recording from the draft?"))
+                if (confirm(tr("Remove this recording from the draft?")))
                   void updateInterviewAnswer(draft.id, questionId, {
                     removeClipId: c.id,
                   });
@@ -285,9 +343,9 @@ function InterviewSession({
           className="interview-notes"
           open={parentMode ? undefined : true}
         >
-          <summary hidden={!parentMode}>Write or edit notes</summary>
+          <summary hidden={!parentMode}>{tr("Write or edit notes")}</summary>
           <label className="field">
-            Answer or notes
+            {tr("Answer or notes")}
             <textarea
               rows={6}
               value={text}
@@ -299,7 +357,9 @@ function InterviewSession({
                   text: next,
                 }).catch((e) => setError(e.message));
               }}
-              placeholder="Write their answer here. This draft saves as you type."
+              placeholder={tr(
+                "Write their answer here. This draft saves as you type.",
+              )}
             />
           </label>
         </details>
@@ -310,7 +370,7 @@ function InterviewSession({
             onClick={() => move(index - 1)}
           >
             <ArrowLeft size={16} />
-            Previous
+            {tr("Previous")}
           </button>
           {index < topic.questions.length - 1 ? (
             <button
@@ -318,7 +378,7 @@ function InterviewSession({
               onClick={() => move(index + 1)}
               disabled={busy || recordingActive}
             >
-              Next question <ArrowRight size={16} />
+              {tr("Next question")} <ArrowRight size={16} />
             </button>
           ) : (
             <button
@@ -327,15 +387,16 @@ function InterviewSession({
               disabled={busy || recordingActive}
             >
               <Check size={17} />
-              {busy ? "Saving…" : "Finish interview"}
+              {busy ? tr("Saving…") : tr("Finish interview")}
             </button>
           )}
         </div>
       </section>
       <div className="session-finish">
         <p className="tiny-muted">
-          You can skip a question or finish early. Each answered question
-          becomes a separate memory with its recordings attached.
+          {tr(
+            "You can skip a question or finish early. Each answered question becomes a separate memory with its recordings attached.",
+          )}
         </p>
         {index < topic.questions.length - 1 && (
           <button
@@ -343,13 +404,13 @@ function InterviewSession({
             disabled={busy || recordingActive}
             onClick={finish}
           >
-            Finish with saved answers <Check size={17} />
+            {tr("Finish with saved answers")} <Check size={17} />
           </button>
         )}
       </div>
       {error && (
         <p role="alert" className="status-message error">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

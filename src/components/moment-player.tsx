@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import type { FamilyArchive, MediaAsset } from "@/lib/archive-types";
@@ -97,17 +98,17 @@ export function MomentPlayer({
         />
       )}
       <p className="tiny-muted">
-        Playing from <bdi>{speechTime(start)}</bdi>
+        {tr("Playing from")} <bdi>{speechTime(start)}</bdi>
         {end !== null && (
           <>
             {" "}
-            to <bdi>{speechTime(end)}</bdi>
+            {tr("to")} <bdi>{speechTime(end)}</bdi>
           </>
         )}
       </p>
       {message && (
         <p role="status" className="tiny-muted">
-          {message}
+          {tr(message)}
         </p>
       )}
     </div>
@@ -132,9 +133,9 @@ export function TranscriptMatches({
   return (
     <section
       className="timed-search-matches"
-      aria-label="Matching moments in recordings"
+      aria-label={tr("Matching moments in recordings")}
     >
-      <p className="tiny-muted">Hear the matching moment</p>
+      <p className="tiny-muted">{tr("Hear the matching moment")}</p>
       {matches.map(({ media, segment }, index) => (
         <button
           className="timed-match"
@@ -176,7 +177,7 @@ export function SavedTranscript({
   const segment = selected ? segments[selected.index] : undefined;
   return (
     <details className="saved-transcript">
-      <summary>Transcript with playback times</summary>
+      <summary>{tr("Transcript with playback times")}</summary>
       {segments.map((segment, index) => (
         <div key={segment.id}>
           <button

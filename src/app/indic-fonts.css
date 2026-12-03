@@ -1,0 +1,26 @@
+
+/* Noto fonts, SIL Open Font License. Self-hosted for offline Indian scripts. */
+@font-face{font-family:"KYP Devanagari";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Devanagari.woff2") format("woff2")}
+@font-face{font-family:"KYP Bengali";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Bengali.woff2") format("woff2")}
+@font-face{font-family:"KYP Gujarati";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Gujarati.woff2") format("woff2")}
+@font-face{font-family:"KYP Telugu";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Telugu.woff2") format("woff2")}
+@font-face{font-family:"KYP Tamil";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Tamil.woff2") format("woff2")}
+@font-face{font-family:"KYP Kannada";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Kannada.woff2") format("woff2")}
+@font-face{font-family:"KYP Odia";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Odia.woff2") format("woff2")}
+@font-face{font-family:"KYP Malayalam";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Malayalam.woff2") format("woff2")}
+@font-face{font-family:"KYP Gurmukhi";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Gurmukhi.woff2") format("woff2")}
+@font-face{font-family:"KYP Arabic";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/Arabic.woff2") format("woff2")}
+@font-face{font-family:"KYP OlChiki";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/OlChiki.woff2") format("woff2")}
+@font-face{font-family:"KYP MeeteiMayek";font-style:normal;font-display:swap;font-weight:100 900;src:url("/fonts/indic/MeeteiMayek.woff2") format("woff2")}
+html[data-interface-font="Devanagari"]{--font-sans:"KYP Devanagari","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Bengali"]{--font-sans:"KYP Bengali","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Gujarati"]{--font-sans:"KYP Gujarati","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Telugu"]{--font-sans:"KYP Telugu","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Tamil"]{--font-sans:"KYP Tamil","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Kannada"]{--font-sans:"KYP Kannada","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Odia"]{--font-sans:"KYP Odia","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Malayalam"]{--font-sans:"KYP Malayalam","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Gurmukhi"]{--font-sans:"KYP Gurmukhi","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="Arabic"]{--font-sans:"KYP Arabic","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="OlChiki"]{--font-sans:"KYP OlChiki","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}
+html[data-interface-font="MeeteiMayek"]{--font-sans:"KYP MeeteiMayek","Roboto Variable",Arial,sans-serif;font-family:var(--font-sans)}

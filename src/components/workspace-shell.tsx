@@ -1,9 +1,11 @@
+import { tr } from "@/lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import Link, { useLocation, useRouter } from "@/lib/navigation";
 import archiveMarkUrl from "@/assets/family-mark.svg";
 import { BackupReminder, LastBackupDate } from "./backup-panel";
 import { ParentModeToggle } from "./accessibility-controls";
 import { usePreference } from "@/lib/device-preferences";
+import { LanguageSelector } from "./language-selector";
 import {
   BookOpen,
   Bookmark,
@@ -84,7 +86,7 @@ export function WorkspaceShell({
       <header className="app-header">
         <button
           className="icon-button menu-toggle"
-          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-label={open ? tr("Close navigation") : tr("Open navigation")}
           aria-expanded={open}
           aria-controls="archive-navigation"
           onClick={() => setOpen(!open)}
@@ -94,22 +96,22 @@ export function WorkspaceShell({
         <Link
           href="/archive"
           className="brand"
-          aria-label="Know Your Parents home"
+          aria-label={"Know Your Parents: " + tr("Overview")}
         >
           <ArchiveMark />
-          <span>Know Your Parents</span>
+          <span>{tr("Know Your Parents")}</span>
         </Link>
         <form className="global-search" role="search" onSubmit={search}>
           <button
             type="submit"
             className="icon-button"
-            aria-label="Search archive"
+            aria-label={tr("Search archive")}
           >
             <Search size={23} />
           </button>
           <input
-            aria-label="Search memories, people, and places"
-            placeholder="Search memories, people, and places"
+            aria-label={tr("Search memories, people, and places")}
+            placeholder={tr("Search memories, people, and places")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -117,7 +119,7 @@ export function WorkspaceShell({
             <button
               type="button"
               className="icon-button"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
               onClick={() => setQuery("")}
             >
               <X size={20} />
@@ -126,13 +128,14 @@ export function WorkspaceShell({
         </form>
         <Link href="/settings" className="device-status">
           <HardDrive size={20} />
-          <span>Saved on this device</span>
+          <span>{tr("Saved on this device")}</span>
         </Link>
         <ParentModeToggle />
+        <LanguageSelector />
         <Link
           href="/settings"
           className="icon-button header-settings"
-          aria-label="Archive settings"
+          aria-label={tr("Archive settings")}
         >
           <Settings size={23} />
         </Link>
@@ -140,7 +143,7 @@ export function WorkspaceShell({
       {open && (
         <button
           className="nav-scrim"
-          aria-label="Close navigation"
+          aria-label={tr("Close navigation")}
           onClick={() => setOpen(false)}
         />
       )}
@@ -150,9 +153,9 @@ export function WorkspaceShell({
       >
         <Link href="/archive/capture" className="create-button">
           <Plus size={26} />
-          <span>Add memory</span>
+          <span>{tr("Add memory")}</span>
         </Link>
-        <nav aria-label="Archive navigation">
+        <nav aria-label={tr("Archive navigation")}>
           {items
             .filter(
               ([href]) =>
@@ -172,7 +175,7 @@ export function WorkspaceShell({
                 className={`nav-item ${path === href ? "active" : ""}`}
               >
                 <Icon size={22} />
-                <span>{label}</span>
+                <span>{tr(label)}</span>
               </Link>
             ))}
         </nav>
@@ -183,21 +186,22 @@ export function WorkspaceShell({
           className={`nav-item ${path === "/settings" ? "active" : ""}`}
         >
           <Settings size={22} />
-          <span>Settings & backups</span>
+          <span>{tr("Settings & backups")}</span>
         </Link>
         <div className="sidebar-bottom">
           <HardDrive size={21} />
-          <strong>On this device</strong>
+          <strong>{tr("On this device")}</strong>
           <p>
-            Your archive stays in this browser. Download a backup to keep
-            another copy.
+            {tr(
+              "Your archive stays in this browser. Download a backup to keep another copy.",
+            )}
           </p>
           <Link href="/settings">
-            Manage storage <ArrowRight size={15} />
+            {tr("Manage storage")} <ArrowRight size={15} />
           </Link>
           <LastBackupDate />
           <span className="product-note">
-            Independent, open-source software.
+            {tr("Independent, open-source software.")}
           </span>
         </div>
       </aside>
@@ -206,8 +210,10 @@ export function WorkspaceShell({
           {path !== "/settings" && <BackupReminder />}
           <div className="page-heading">
             <div>
-              <h1>{title}</h1>
-              {description && <p className="page-description">{description}</p>}
+              <h1>{tr(title)}</h1>
+              {description && (
+                <p className="page-description">{tr(description)}</p>
+              )}
             </div>
             {action}
           </div>
@@ -215,11 +221,14 @@ export function WorkspaceShell({
         </main>
         <footer className="workspace-footnote">
           <HardDrive size={15} />
-          <span>Your family archive. Only on your device.</span>
-          <Link href="/settings">Download a backup</Link>
+          <span>{tr("Your family archive. Only on your device.")}</span>
+          <Link href="/settings">{tr("Download a backup")}</Link>
         </footer>
       </div>
-      <nav className="mobile-bottom" aria-label="Mobile archive navigation">
+      <nav
+        className="mobile-bottom"
+        aria-label={tr("Mobile archive navigation")}
+      >
         {items
           .filter(([href]) =>
             [
@@ -239,7 +248,7 @@ export function WorkspaceShell({
               <span>
                 <Icon size={23} />
               </span>
-              {label === "Ask your archive" ? "Ask" : label}
+              {label === "Ask your archive" ? tr("Ask") : tr(label)}
             </Link>
           ))}
         <Link
@@ -249,7 +258,7 @@ export function WorkspaceShell({
           <span>
             <Plus size={24} />
           </span>
-          Add
+          {tr("Add")}
         </Link>
       </nav>
     </div>

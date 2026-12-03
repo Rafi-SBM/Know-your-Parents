@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useState } from "react";
 import { Bookmark, Download, Play, Trash2, Check } from "lucide-react";
 import type {
@@ -42,7 +43,7 @@ export function FavouriteEditor({
         onClick={() => setOpen(!open)}
       >
         <Bookmark size={17} />
-        Save a favourite moment
+        {tr("Save a favourite moment")}
       </button>
       {open && (
         <form
@@ -80,18 +81,18 @@ export function FavouriteEditor({
           }}
         >
           <label className="field">
-            A quote to keep
+            {tr("A quote to keep")}
             <textarea
               rows={3}
               maxLength={2000}
               value={quote}
               required={!mediaId}
               onChange={(event) => setQuote(event.target.value)}
-              placeholder="Copy a favourite line from this memory"
+              placeholder={tr("Copy a favourite line from this memory")}
             />
           </label>
           <label className="field">
-            A note optional
+            {tr("A note optional")}
             <input
               maxLength={2000}
               value={note}
@@ -101,12 +102,12 @@ export function FavouriteEditor({
           {recordings.length > 0 && (
             <>
               <label className="field">
-                Audio highlight optional
+                {tr("Audio highlight optional")}
                 <select
                   value={mediaId}
                   onChange={(event) => setMediaId(event.target.value)}
                 >
-                  <option value="">Quote only</option>
+                  <option value="">{tr("Quote only")}</option>
                   {recordings.map((media) => (
                     <option key={media.id} value={media.id}>
                       {media.title}
@@ -125,7 +126,7 @@ export function FavouriteEditor({
                   />
                   <div className="form-row">
                     <label className="field">
-                      Clip start
+                      {tr("Clip start")}
                       <input
                         value={start}
                         onChange={(event) => setStart(event.target.value)}
@@ -134,7 +135,7 @@ export function FavouriteEditor({
                       />
                     </label>
                     <label className="field">
-                      Clip end
+                      {tr("Clip end")}
                       <input
                         value={end}
                         onChange={(event) => setEnd(event.target.value)}
@@ -144,8 +145,9 @@ export function FavouriteEditor({
                     </label>
                   </div>
                   <p className="tiny-muted">
-                    Use minutes:seconds or seconds. Choose up to three minutes
-                    from this recording.
+                    {tr(
+                      "Use minutes:seconds or seconds. Choose up to three minutes from this recording.",
+                    )}
                   </p>
                 </>
               )}
@@ -153,13 +155,13 @@ export function FavouriteEditor({
           )}
           <button className="button primary" disabled={busy}>
             <Check size={16} />
-            Save moment
+            {tr("Save moment")}
           </button>
         </form>
       )}
       {message && (
         <p className="status-message" role="status">
-          {message}
+          {tr(message)}
         </p>
       )}
     </section>
@@ -200,7 +202,7 @@ export function FavouriteCard({
         favourite.end !== undefined && (
           <>
             <p className="tiny-muted">
-              Audio highlight ·{" "}
+              {tr("Audio highlight ·")}{" "}
               <bdi>
                 {speechTime(favourite.start)}–{speechTime(favourite.end)}
               </bdi>
@@ -211,7 +213,7 @@ export function FavouriteCard({
                 onClick={() => setPlaying((n) => n + 1)}
               >
                 <Play size={16} />
-                Play highlight
+                {tr("Play highlight")}
               </button>
               <button
                 className="text-button"
@@ -246,7 +248,7 @@ export function FavouriteCard({
                 }}
               >
                 <Download size={16} />
-                Download clip
+                {tr("Download clip")}
               </button>
             </div>
             {playing > 0 && (
@@ -266,7 +268,9 @@ export function FavouriteCard({
           onClick={async () => {
             if (
               !confirm(
-                "Remove this favourite? The memory and recording will stay in your archive.",
+                tr(
+                  "Remove this favourite? The memory and recording will stay in your archive.",
+                ),
               )
             )
               return;
@@ -283,12 +287,12 @@ export function FavouriteCard({
           }}
         >
           <Trash2 size={15} />
-          Remove favourite
+          {tr("Remove favourite")}
         </button>
       )}
       {error && (
         <p role="alert" className="status-message error">
-          {error}
+          {tr(error)}
         </p>
       )}
     </article>
@@ -303,8 +307,9 @@ export function FavouritesWorkspace({ archive }: { archive: FamilyArchive }) {
   return (
     <>
       <p className="muted">
-        Keep a quote or a short recording close. Choose your favourites when
-        creating a family book.
+        {tr(
+          "Keep a quote or a short recording close. Choose your favourites when creating a family book.",
+        )}
       </p>
       {favourites.length ? (
         <div className="favourites-grid">
@@ -320,13 +325,14 @@ export function FavouritesWorkspace({ archive }: { archive: FamilyArchive }) {
       ) : (
         <div className="empty-state">
           <Bookmark size={38} />
-          <h2>Your favourite moments will appear here</h2>
+          <h2>{tr("Your favourite moments will appear here")}</h2>
           <p>
-            Open a memory to save a quote or an audio highlight. You can also
-            bookmark a transcript sentence.
+            {tr(
+              "Open a memory to save a quote or an audio highlight. You can also bookmark a transcript sentence.",
+            )}
           </p>
           <Link className="button primary" href="/archive/memories">
-            Browse memories
+            {tr("Browse memories")}
           </Link>
         </div>
       )}

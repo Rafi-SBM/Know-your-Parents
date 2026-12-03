@@ -1,3 +1,5 @@
+import { tr } from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   AudioLines,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "@/lib/navigation";
 import { ArchiveMark } from "./workspace-shell";
+import { LanguageSelector } from "./language-selector";
 import "./landing-page.css";
 
 function scrollToSection(id: string) {
@@ -120,7 +123,9 @@ export function MemoryScene({ compact = false }: { compact?: boolean }) {
     <div
       className={`memory-scene ${compact ? "memory-scene--compact" : ""}`}
       role="img"
-      aria-label="An illustrated family portrait, a voice waveform, and a question about childhood, brought together in a personal archive."
+      aria-label={tr(
+        "An illustrated family portrait, a voice waveform, and a question about childhood, brought together in a personal archive.",
+      )}
     >
       <div className="scene-circle" />
       <svg className="scene-thread" viewBox="0 0 560 540" aria-hidden="true">
@@ -134,14 +139,14 @@ export function MemoryScene({ compact = false }: { compact?: boolean }) {
       </svg>
       <div className="scene-photo">
         <FamilyPortrait />
-        <span>A lifetime in the little things.</span>
+        <span>{tr("A lifetime in the little things.")}</span>
       </div>
       <div className="scene-audio">
         <span className="scene-mic">
           <Mic size={22} />
         </span>
         <div>
-          <strong>Their voice. Kept close.</strong>
+          <strong>{tr("Their voice. Kept close.")}</strong>
           <span className="scene-wave">
             {[
               9, 16, 24, 12, 30, 20, 36, 17, 27, 12, 20, 33, 18, 9, 25, 15, 31,
@@ -154,11 +159,11 @@ export function MemoryScene({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="scene-question">
         <Quote size={19} />
-        <p>What was home like when you were little?</p>
-        <span>One question. A whole story.</span>
+        <p>{tr("What was home like when you were little?")}</p>
+        <span>{tr("One question. A whole story.")}</span>
       </div>
       <span className="scene-book">
-        <BookOpen size={22} /> For the next generation
+        <BookOpen size={22} /> {tr("For the next generation")}
       </span>
       <span className="scene-flower" aria-hidden="true">
         ✳
@@ -216,6 +221,7 @@ const features = [
 ] as const;
 
 export function LandingPage() {
+  const { i18n } = useTranslation();
   return (
     <div className="welcome-page">
       <a
@@ -226,73 +232,86 @@ export function LandingPage() {
           document.getElementById("main-content")?.focus();
         }}
       >
-        Skip to content
+        {tr("Skip to content")}
       </a>
       <header className="welcome-header">
         <Link
           href="/"
           className="brand"
-          aria-label="Know Your Parents home"
+          aria-label={"Know Your Parents: " + tr("Overview")}
           onClick={() => window.scrollTo(0, 0)}
         >
           <ArchiveMark />
-          <span>Know Your Parents</span>
+          <span>{tr("Know Your Parents")}</span>
         </Link>
-        <nav aria-label="Welcome navigation">
+        <nav aria-label={tr("Welcome navigation")}>
           <button onClick={() => scrollToSection("welcome-features")}>
-            What you can keep
+            {tr("What you can keep")}
           </button>
           <button onClick={() => scrollToSection("welcome-how")}>
-            How it works
+            {tr("How it works")}
           </button>
           <button onClick={() => scrollToSection("welcome-privacy")}>
-            Privacy
+            {tr("Privacy")}
           </button>
         </nav>
+        <LanguageSelector />
         <Link className="button secondary" href="/archive">
-          Open archive <ArrowRight size={17} />
+          {tr("Open archive")} <ArrowRight size={17} />
         </Link>
       </header>
       <main id="main-content" tabIndex={-1}>
         <section className="welcome-hero">
           <div className="welcome-hero-copy">
             <span className="welcome-eyebrow">
-              <Heart size={15} /> A little closer to your roots
+              <Heart size={15} /> {tr("A little closer to your roots")}
             </span>
-            <h1>
-              There’s more
-              <br />
-              to their <span>story.</span>
+            <h1
+              className={
+                i18n.language !== "en" ? "welcome-localized-title" : undefined
+              }
+            >
+              {i18n.language === "en" ? (
+                <>
+                  There’s more
+                  <br />
+                  to their <span>story.</span>
+                </>
+              ) : (
+                tr("There’s more to their story.")
+              )}
             </h1>
             <p>
-              The childhood adventures. The first job. The recipe only they
-              know. Make a little space for the stories that make your family,
-              yours.
+              {tr(
+                "The childhood adventures. The first job. The recipe only they know. Make a little space for the stories that make your family, yours.",
+              )}
             </p>
             <Link href="/archive/people" className="button primary">
-              Start your family archive <ArrowRight size={19} />
+              {tr("Start your family archive")} <ArrowRight size={19} />
             </Link>
             <span className="welcome-hero-note">
-              <LockKeyhole size={15} /> Free to use. No account. Only on your
-              device.
+              <LockKeyhole size={15} />{" "}
+              {tr("Free to use. No account. Only on your device.")}
             </span>
           </div>
           <MemoryScene />
         </section>
         <div className="welcome-promise">
-          <span>Made for real conversations.</span>
-          <span>Built for your privacy.</span>
-          <span>Kept for the next generation.</span>
+          <span>{tr("Made for real conversations.")}</span>
+          <span>{tr("Built for your privacy.")}</span>
+          <span>{tr("Kept for the next generation.")}</span>
         </div>
         <section className="welcome-section" id="welcome-features">
           <div className="welcome-section-heading">
             <h2>
-              A voice. A face.
-              <br />A whole life to discover.
+              {tr("A voice. A face.")}
+              <br />
+              {tr("A whole life to discover.")}
             </h2>
             <p>
-              Bring conversations, photographs, and family connections together
-              in one place that belongs to you.
+              {tr(
+                "Bring conversations, photographs, and family connections together in one place that belongs to you.",
+              )}
             </p>
           </div>
           <div className="welcome-features">
@@ -306,10 +325,10 @@ export function LandingPage() {
                   <span className="welcome-feature-icon">
                     <Icon size={27} strokeWidth={1.6} />
                   </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+                  <h3>{tr(title)}</h3>
+                  <p>{tr(description)}</p>
                   <span className="welcome-feature-link">
-                    {label}
+                    {tr(label)}
                     <ArrowRight size={19} />
                   </span>
                 </Link>
@@ -319,9 +338,9 @@ export function LandingPage() {
         </section>
         <section className="welcome-how welcome-section" id="welcome-how">
           <span className="welcome-eyebrow">
-            A few minutes is a good beginning
+            {tr("A few minutes is a good beginning")}
           </span>
-          <h2>Ask a little. Discover a lot.</h2>
+          <h2>{tr("Ask a little. Discover a lot.")}</h2>
           <div className="welcome-steps">
             {[
               [
@@ -342,8 +361,8 @@ export function LandingPage() {
             ].map(([number, title, description]) => (
               <article key={number}>
                 <span>{number}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <h3>{tr(title)}</h3>
+                <p>{tr(description)}</p>
               </article>
             ))}
           </div>
@@ -354,50 +373,53 @@ export function LandingPage() {
             <LockKeyhole size={23} />
           </div>
           <div>
-            <span className="welcome-eyebrow">Personal means personal</span>
+            <span className="welcome-eyebrow">
+              {tr("Personal means personal")}
+            </span>
             <h2>
-              Your family’s stories.
+              {tr("Your family’s stories.")}
               <br />
-              Your device. Your control.
+              {tr("Your device. Your control.")}
             </h2>
             <p>
-              Your archive is saved in this browser. Stories, photos,
-              recordings, searches, and answers stay on your device. Download a
-              backup whenever you like.
+              {tr(
+                "Your archive is saved in this browser. Stories, photos, recordings, searches, and answers stay on your device. Download a backup whenever you like.",
+              )}
             </p>
             <span className="welcome-privacy-facts">
-              No accounts · No cloud database · No tracking
+              {tr("No accounts · No cloud database · No tracking")}
             </span>
             <p className="welcome-model-note">
-              Want transcription? Download the optional speech model once. Your
-              recordings are processed on your device.
+              {tr(
+                "Want transcription? Download the optional speech model once. Your recordings are processed on your device.",
+              )}
             </p>
           </div>
         </section>
         <section className="welcome-final">
           <Heart size={30} strokeWidth={1.4} />
           <h2>
-            The best time to ask
+            {tr("The best time to ask")}
             <br />
-            is the next time you’re together.
+            {tr("is the next time you’re together.")}
           </h2>
           <Link className="button primary" href="/archive/people">
-            Begin with someone you love <ArrowRight size={18} />
+            {tr("Begin with someone you love")} <ArrowRight size={18} />
           </Link>
         </section>
       </main>
       <footer className="welcome-footer">
         <Link href="/" className="brand" onClick={() => window.scrollTo(0, 0)}>
           <ArchiveMark />
-          <span>Know Your Parents</span>
+          <span>{tr("Know Your Parents")}</span>
         </Link>
         <p>
-          Independent, open-source software.
+          {tr("Independent, open-source software.")}
           <br />
-          Made for families. Kept on your device.
+          {tr("Made for families. Kept on your device.")}
         </p>
         <Link href="/archive">
-          Open your archive <ArrowRight size={16} />
+          {tr("Open your archive")} <ArrowRight size={16} />
         </Link>
       </footer>
     </div>
@@ -408,24 +430,28 @@ export function ArchiveWelcome({ hasPeople }: { hasPeople: boolean }) {
   return (
     <section className="archive-welcome">
       <div>
-        <span className="welcome-eyebrow">Every family has a story</span>
+        <span className="welcome-eyebrow">
+          {tr("Every family has a story")}
+        </span>
         <h2>
-          A little question.
-          <br />A memory to keep.
+          {tr("A little question.")}
+          <br />
+          {tr("A memory to keep.")}
         </h2>
         <p>
-          Start with someone you love. Ask about their childhood, open an old
-          photograph, or save a story in their own words.
+          {tr(
+            "Start with someone you love. Ask about their childhood, open an old photograph, or save a story in their own words.",
+          )}
         </p>
         <Link
           href={hasPeople ? "/archive/interview" : "/archive/people"}
           className="button primary"
         >
-          {hasPeople ? "Start a conversation" : "Add someone you love"}
+          {hasPeople ? tr("Start a conversation") : tr("Add someone you love")}
           <ArrowRight size={17} />
         </Link>
         <Link className="archive-welcome-about" href="/">
-          Get to know the app <ArrowRight size={15} />
+          {tr("Get to know the app")} <ArrowRight size={15} />
         </Link>
       </div>
       <MemoryScene compact />

@@ -1,3 +1,6 @@
+import { tr } from "@/lib/i18n";
+import { initializeInterfaceLanguage } from "@/lib/i18n";
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -11,6 +14,7 @@ import { LandingPage } from "./components/landing-page";
 import { readArchive, listBackups, prepareMediaUrls } from "./lib/local-store";
 import Link, { useLocation } from "./lib/navigation";
 import "./app/globals.css";
+import "./app/indic-fonts.css";
 
 function ArchiveApp() {
   const location = useLocation();
@@ -81,40 +85,42 @@ function ArchiveApp() {
           document.getElementById("main-content")?.focus();
         }}
       >
-        Skip to content
+        {tr("Skip to content")}
       </a>
       {offline && (
         <div className="offline-banner">
-          You’re offline. Your archive is right here, and changes are still
-          saved on this device.
+          {tr(
+            "You’re offline. Your archive is right here, and changes are still saved on this device.",
+          )}
         </div>
       )}
       {problem ? (
         <main className="empty-state">
-          <h1>We couldn’t open device storage.</h1>
-          <p>{problem}</p>
+          <h1>{tr("We couldn’t open device storage.")}</h1>
+          <p>{tr(problem)}</p>
           <p>
-            Use a browser with local storage enabled. Private browsing may limit
-            storage.
+            {tr(
+              "Use a browser with local storage enabled. Private browsing may limit storage.",
+            )}
           </p>
           <button
             className="button primary"
             onClick={() => window.location.reload()}
           >
-            Try again
+            {tr("Try again")}
           </button>
         </main>
       ) : !page && !feature ? (
         <main className="empty-state">
-          <h1>Page not found.</h1>
+          <h1>{tr("Page not found.")}</h1>
           <Link href="/archive" className="button primary">
-            Return to your archive
+            {tr("Return to your archive")}
           </Link>
         </main>
       ) : !data ? (
         <div className="page-loading" role="status">
           <BookOpen size={32} />
-          <p>Loading your archive…</p>
+          <p>{tr("Loading your archive…")}</p>
         </div>
       ) : feature ? (
         <FeatureWorkspace
@@ -141,6 +147,7 @@ function ArchiveApp() {
   );
 }
 function App() {
+  useTranslation();
   const location = useLocation();
   useEffect(() => {
     if (location.pathname === "/") {
@@ -150,6 +157,7 @@ function App() {
   }, [location.pathname]);
   return location.pathname === "/" ? <LandingPage /> : <ArchiveApp />;
 }
+await initializeInterfaceLanguage();
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />

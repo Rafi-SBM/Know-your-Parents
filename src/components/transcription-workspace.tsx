@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   Download,
@@ -12,6 +13,7 @@ import type { FamilyArchive } from "@/lib/archive-types";
 import { db, saveMemory } from "@/lib/local-store";
 import { appendTranscript } from "@/lib/transcripts";
 import { reviewedTranscript } from "@/lib/timed-text";
+import { INTERFACE_LANGUAGES } from "@/lib/languages";
 import { decodeForSpeech, speechTime } from "@/lib/audio";
 import {
   SPEECH_CACHE,
@@ -226,20 +228,19 @@ export function TranscriptionWorkspace({
         <div className="speech-model-heading">
           <Mic size={27} />
           <div>
-            <h2>Offline speech model</h2>
+            <h2>{tr("Offline speech model")}</h2>
             <p className="muted">
-              Whisper Tiny · multilingual · runs on this device
+              {tr("Whisper Tiny · multilingual · runs on this device")}
             </p>
           </div>
           <span className="tag">
-            {ready ? "Downloaded" : "Optional download"}
+            {ready ? tr("Downloaded") : tr("Optional download")}
           </span>
         </div>
         <p className="muted">
-          The first download includes model weights and a local speech engine,
-          roughly 100 MB. Only public model files are downloaded from Hugging
-          Face. Recordings are never uploaded. After setup, transcription uses
-          the saved model without network access.
+          {tr(
+            "The first download includes model weights and a local speech engine, roughly 100 MB. Only public model files are downloaded from Hugging Face. Recordings are never uploaded. After setup, transcription uses the saved model without network access.",
+          )}
         </p>
         <div className="form-actions">
           {!ready ? (
@@ -249,13 +250,13 @@ export function TranscriptionWorkspace({
               onClick={download}
             >
               <Download size={17} />
-              Download speech model
+              {tr("Download speech model")}
             </button>
           ) : (
             <>
               <span className="model-ready">
                 <Check size={17} />
-                Ready for offline use
+                {tr("Ready for offline use")}
               </span>
               <button
                 className="text-button"
@@ -263,7 +264,9 @@ export function TranscriptionWorkspace({
                 onClick={async () => {
                   if (
                     !confirm(
-                      "Remove the downloaded speech model? Your recordings and saved transcripts will stay.",
+                      tr(
+                        "Remove the downloaded speech model? Your recordings and saved transcripts will stay.",
+                      ),
                     )
                   )
                     return;
@@ -276,34 +279,34 @@ export function TranscriptionWorkspace({
                 }}
               >
                 <Trash2 size={15} />
-                Remove model
+                {tr("Remove model")}
               </button>
             </>
           )}
           {busy && (
             <button className="button secondary" onClick={cancel}>
               <Square size={16} />
-              Cancel
+              {tr("Cancel")}
             </button>
           )}
         </div>
         {status && (
           <p className="speech-status" role="status">
-            {busy && <Loader2 className="spin" size={17} />} {status}
+            {busy && <Loader2 className="spin" size={17} />} {tr(status)}
           </p>
         )}
         {progress !== undefined && (
           <progress
-            aria-label="Model file download progress"
+            aria-label={tr("Model file download progress")}
             max={100}
             value={progress}
           />
         )}
       </section>
       <section className="panel editor-form">
-        <h2>Choose a recording</h2>
+        <h2>{tr("Choose a recording")}</h2>
         <label className="field">
-          From your archive
+          {tr("From your archive")}
           <select
             disabled={busy}
             value={selected}
@@ -312,7 +315,7 @@ export function TranscriptionWorkspace({
               setFile(undefined);
             }}
           >
-            <option value="">Choose an audio or video memory</option>
+            <option value="">{tr("Choose an audio or video memory")}</option>
             {audios.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.title}
@@ -321,7 +324,7 @@ export function TranscriptionWorkspace({
           </select>
         </label>
         <label className="field">
-          Or choose a file from this device
+          {tr("Or choose a file from this device")}
           <input
             disabled={busy}
             type="file"
@@ -339,7 +342,7 @@ export function TranscriptionWorkspace({
         </label>
         {blob && <BlobAudio blob={blob} />}
         <label className="field">
-          Spoken language
+          {tr("Spoken language")}
           <select
             disabled={busy}
             value={language}
@@ -347,7 +350,9 @@ export function TranscriptionWorkspace({
           >
             {SPEECH_LANGUAGES.map(([id, label]) => (
               <option key={id} value={id}>
-                {label}
+                {id === "auto"
+                  ? tr("Detect language")
+                  : `${INTERFACE_LANGUAGES.find((language) => language.name.toLowerCase() === id)?.nativeName || ({ spanish: "Español", french: "Français", german: "Deutsch" } as Record<string, string>)[id] || label} — ${label}`}
               </option>
             ))}
           </select>
@@ -358,23 +363,25 @@ export function TranscriptionWorkspace({
           onClick={transcribe}
         >
           <Play size={17} />
-          {busy ? "Processing…" : "Transcribe on this device"}
+          {busy ? tr("Processing…") : tr("Transcribe on this device")}
         </button>
         <p className="tiny-muted">
-          Use a recording up to 25 MB and 30 minutes. Processing speed depends
-          on your device. Short, clear recordings work best.
+          {tr(
+            "Use a recording up to 25 MB and 30 minutes. Processing speed depends on your device. Short, clear recordings work best.",
+          )}
         </p>
       </section>
       {text && (
         <section className="panel editor-form transcript-review">
-          <h2>Review the transcript</h2>
+          <h2>{tr("Review the transcript")}</h2>
           <p className="muted">
-            Automatic transcripts can contain errors. Edit names, dates, and
-            wording before saving.
+            {tr(
+              "Automatic transcripts can contain errors. Edit names, dates, and wording before saving.",
+            )}
           </p>
           {!segments.length && (
             <label className="field">
-              Transcript
+              {tr("Transcript")}
               <textarea
                 rows={12}
                 maxLength={90000}
@@ -386,8 +393,9 @@ export function TranscriptionWorkspace({
           {segments.length > 0 && (
             <div>
               <p className="tiny-muted">
-                Edit each sentence below. Its playback time stays linked to the
-                recording.
+                {tr(
+                  "Edit each sentence below. Its playback time stays linked to the recording.",
+                )}
               </p>
               <div className="transcript-segments">
                 {segments.map((s, i) => (
@@ -399,7 +407,7 @@ export function TranscriptionWorkspace({
                         : ""}
                     </span>
                     <label className="field">
-                      Transcript sentence {i + 1}
+                      {tr("Transcript sentence")} {i + 1}
                       <textarea
                         rows={2}
                         maxLength={10000}
@@ -427,19 +435,19 @@ export function TranscriptionWorkspace({
           )}
           {target ? (
             <p className="tiny-muted">
-              The reviewed transcript will be appended to “
-              {archive.stories.find((s) => s.id === target)?.title}”. Its
-              existing story and recording are preserved.
+              {tr("The reviewed transcript will be appended to “")}
+              {archive.stories.find((s) => s.id === target)?.title}
+              {tr("”. Its existing story and recording are preserved.")}
             </p>
           ) : (
             <>
               <label className="field">
-                Family member
+                {tr("Family member")}
                 <select
                   value={personId}
                   onChange={(e) => setPersonId(e.target.value)}
                 >
-                  <option value="">Choose a person</option>
+                  <option value="">{tr("Choose a person")}</option>
                   {archive.people.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.givenName} {p.familyName}
@@ -448,7 +456,7 @@ export function TranscriptionWorkspace({
                 </select>
               </label>
               <label className="field">
-                Memory title
+                {tr("Memory title")}
                 <input
                   value={title}
                   maxLength={500}
@@ -469,16 +477,16 @@ export function TranscriptionWorkspace({
           >
             <Check size={17} />
             {saving
-              ? "Saving…"
+              ? tr("Saving…")
               : target
-                ? "Append transcript to memory"
-                : "Save transcript and recording"}
+                ? tr("Append transcript to memory")
+                : tr("Save transcript and recording")}
           </button>
         </section>
       )}
       {error && (
         <p className="status-message error" role="alert">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

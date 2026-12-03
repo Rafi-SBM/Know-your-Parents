@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Plus, ArrowLeft, X, Check, ImagePlus, Pencil } from "lucide-react";
 import type { FamilyArchive } from "@/lib/archive-types";
@@ -26,16 +27,16 @@ export function PhotoStoriesWorkspace({ archive }: { archive: FamilyArchive }) {
           onClick={() => setEditing(null)}
         >
           <Plus size={17} />
-          Add photo story
+          {tr("Add photo story")}
         </button>
       </div>
       {!archive.people.length && (
         <p className="gentle-note">
-          Add a family member in{" "}
+          {tr("Add a family member in")}{" "}
           <Link className="text-button" href="/archive/people">
-            People
+            {tr("People")}
           </Link>{" "}
-          before creating a photo story.
+          {tr("before creating a photo story.")}
         </p>
       )}
       {photos.length ? (
@@ -60,7 +61,7 @@ export function PhotoStoriesWorkspace({ archive }: { archive: FamilyArchive }) {
                       onClick={() => setEditing(m.id)}
                     >
                       <Pencil size={15} />
-                      Edit photo details
+                      {tr("Edit photo details")}
                     </button>
                   )}
                 </div>
@@ -71,17 +72,18 @@ export function PhotoStoriesWorkspace({ archive }: { archive: FamilyArchive }) {
       ) : (
         <div className="empty-state">
           <ImagePlus size={48} />
-          <h2>Give old photos some context</h2>
+          <h2>{tr("Give old photos some context")}</h2>
           <p>
-            Add a photo, identify the people in it, and record the story behind
-            the moment.
+            {tr(
+              "Add a photo, identify the people in it, and record the story behind the moment.",
+            )}
           </p>
           <button
             className="button primary"
             disabled={!archive.people.length}
             onClick={() => setEditing(null)}
           >
-            Add your first photo
+            {tr("Add your first photo")}
           </button>
         </div>
       )}
@@ -178,14 +180,14 @@ function PhotoEditor({
         onClick={back}
       >
         <ArrowLeft size={17} />
-        All photo stories
+        {tr("All photo stories")}
       </button>
       <div className="photo-editor-grid">
         <section className="panel">
-          <h2>{original ? "Photo details" : "Choose a photo"}</h2>
+          <h2>{original ? tr("Photo details") : tr("Choose a photo")}</h2>
           {!original && (
             <label className="field">
-              Photograph
+              {tr("Photograph")}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
@@ -206,14 +208,15 @@ function PhotoEditor({
           {preview && (
             <>
               <p className="tiny-muted">
-                Select a person, then click their position in the photo. You can
-                move a tag by placing it again.
+                {tr(
+                  "Select a person, then click their position in the photo. You can move a tag by placing it again.",
+                )}
               </p>
               <div
                 className="photo-stage editable"
                 onClick={placeTag}
                 role="group"
-                aria-label="Photo with position tags"
+                aria-label={tr("Photo with position tags")}
               >
                 <img
                   src={preview}
@@ -252,7 +255,7 @@ function PhotoEditor({
               </div>
               <div className="photo-tag-controls">
                 <label className="field">
-                  Person to identify
+                  {tr("Person to identify")}
                   <select
                     value={tagPerson}
                     onChange={(e) => setTagPerson(e.target.value)}
@@ -269,7 +272,7 @@ function PhotoEditor({
                   className="button secondary"
                   onClick={() => tag(0.5, 0.5)}
                 >
-                  Add tag at center
+                  {tr("Add tag at center")}
                 </button>
               </div>
               <div className="tag-list">
@@ -300,9 +303,10 @@ function PhotoEditor({
           )}
           <div className="field-grid">
             <label className="field">
-              Date taken <span className="optional">optional</span>
+              {tr("Date taken")}{" "}
+              <span className="optional">{tr("optional")}</span>
               <input
-                placeholder="1974, 1974-06, or 1974-06-15"
+                placeholder={tr("1974, 1974-06, or 1974-06-15")}
                 value={details.takenAt || ""}
                 onChange={(e) =>
                   setDetails({
@@ -313,9 +317,10 @@ function PhotoEditor({
               />
             </label>
             <label className="field">
-              Location <span className="optional">optional</span>
+              {tr("Location")}{" "}
+              <span className="optional">{tr("optional")}</span>
               <input
-                placeholder="A town, street, or place"
+                placeholder={tr("A town, street, or place")}
                 maxLength={500}
                 value={details.place || ""}
                 onChange={(e) =>
@@ -332,13 +337,13 @@ function PhotoEditor({
                 setDetails({ ...details, approximate: e.target.checked })
               }
             />
-            The date is approximate
+            {tr("The date is approximate")}
           </label>
         </section>
         <section className="panel editor-form">
-          <h2>The story behind the photo</h2>
+          <h2>{tr("The story behind the photo")}</h2>
           <label className="field">
-            Family member
+            {tr("Family member")}
             <select
               value={personId}
               required
@@ -352,7 +357,7 @@ function PhotoEditor({
             </select>
           </label>
           <label className="field">
-            Title
+            {tr("Title")}
             <input
               required
               maxLength={500}
@@ -361,19 +366,21 @@ function PhotoEditor({
             />
           </label>
           <label className="field">
-            What was happening?
+            {tr("What was happening?")}
             <textarea
               rows={6}
               maxLength={100000}
               value={narrative}
               onChange={(e) => setNarrative(e.target.value)}
-              placeholder="Who was there? What do they remember about this day?"
+              placeholder={tr(
+                "Who was there? What do they remember about this day?",
+              )}
             />
           </label>
           <div>
-            <h3>Audio narration</h3>
+            <h3>{tr("Audio narration")}</h3>
             <p className="tiny-muted">
-              Ask someone to describe the photo in their own words.
+              {tr("Ask someone to describe the photo in their own words.")}
             </p>
             <VoiceRecorder
               label="Record narration"
@@ -386,7 +393,7 @@ function PhotoEditor({
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label="Remove narration"
+                  aria-label={tr("Remove narration")}
                   onClick={() => setAudio(undefined)}
                 >
                   <X size={17} />
@@ -399,11 +406,11 @@ function PhotoEditor({
             disabled={busy || recording || !loaded}
           >
             <Check size={17} />
-            {busy ? "Saving…" : "Save photo story"}
+            {busy ? tr("Saving…") : tr("Save photo story")}
           </button>
           {error && (
             <p className="status-message error" role="alert">
-              {error}
+              {tr(error)}
             </p>
           )}
         </section>

@@ -75,7 +75,6 @@ export function parsePortableBackup(content: string): PortableBackup {
       topic = interviewTopic(d.topicId);
     if (
       !topic ||
-      !value.archive.people.some((p: { id: string }) => p.id === d.personId) ||
       new Set(d.answers.map((a) => a.questionId)).size !== d.answers.length
     )
       throw new Error("This backup contains an invalid interview draft.");

@@ -11,3 +11,5 @@ Explain the problem, final behavior, and validation in your pull request. Keep e
 - `Verify offline archive durability`
 
 Changes to the IndexedDB structure need a forward-compatible Dexie version migration. Never clear a user's database as part of an update. Preserve the import/export schema or provide explicit version migration support.
+
+Interface catalogs are bundled and must not depend on remote translation services. Keep user content literal. Preserve interpolation slots and check the language selection and script fonts with `npm test`. Regional preview catalogs require native-speaker review; see [translation guidance](src/locales/README.md).

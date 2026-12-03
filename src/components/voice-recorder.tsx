@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Pause, Play, Square, Loader2 } from "lucide-react";
 export function BlobAudio({ blob }: { blob: Blob }) {
@@ -142,10 +143,10 @@ export function VoiceRecorder({
               <Mic size={18} />
             )}{" "}
             {state === "saving"
-              ? "Saving recording…"
+              ? tr("Saving recording…")
               : state === "starting"
-                ? "Opening microphone…"
-                : label}
+                ? tr("Opening microphone…")
+                : tr(label)}
           </button>
         ) : (
           <>
@@ -153,7 +154,7 @@ export function VoiceRecorder({
               className={`recording-time ${state === "paused" ? "is-paused" : ""}`}
               role="status"
             >
-              {state === "paused" ? "Paused" : "Recording"} ·{" "}
+              {state === "paused" ? tr("Paused") : tr("Recording")} ·{" "}
               {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
             </span>
             <button
@@ -170,7 +171,7 @@ export function VoiceRecorder({
               }}
             >
               {state === "paused" ? <Play size={17} /> : <Pause size={17} />}{" "}
-              {state === "paused" ? "Resume" : "Pause"}
+              {state === "paused" ? tr("Resume") : tr("Pause")}
             </button>
             <button
               type="button"
@@ -181,19 +182,19 @@ export function VoiceRecorder({
               }}
             >
               <Square size={16} />
-              Stop & save
+              {tr("Stop & save")}
             </button>
           </>
         )}
       </div>
       {active && (
         <p className="tiny-muted">
-          Stop and save this recording before switching questions.
+          {tr("Stop and save this recording before switching questions.")}
         </p>
       )}
       {error && (
         <p role="alert" className="status-message error">
-          {error}
+          {tr(error)}
         </p>
       )}
     </div>

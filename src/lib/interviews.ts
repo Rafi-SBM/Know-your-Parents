@@ -102,7 +102,15 @@ export async function updateInterviewAnswer(
     });
   });
 }
-export async function finishInterview(id: string) {
+export async function finishInterview(
+  id: string,
+  wording?: {
+    topic: string;
+    questions: Record<string, string>;
+    recordedAnswer: string;
+    sourceTitle: string;
+  },
+) {
   const draft = await db.interviews.get(id);
   if (!draft) throw new Error("Interview draft not found.");
   const topic = interviewTopic(draft.topicId);
@@ -127,6 +135,7 @@ export async function finishInterview(id: string) {
   const storyIds: string[] = [];
   const now = new Date().toISOString();
   for (const { answer, question } of answers) {
+    const displayedQuestion = wording?.questions[answer.questionId] || question;
     const mediaIds: string[] = [];
     for (const clip of answer.clips) {
       if (clip.file.size > 25 * 1024 * 1024)
@@ -148,15 +157,17 @@ export async function finishInterview(id: string) {
     storyIds.push(storyId);
     archive.sources.push({
       id: sourceId,
-      title: `${topic.title} interview`,
+      title: wording?.sourceTitle || `${topic.title} interview`,
       recordedAt: now,
       recordedBy: person.givenName,
     });
     archive.stories.push({
       id: storyId,
       personId: person.id,
-      title: question,
-      narrative: answer.text.trim() || `Recorded answer to: ${question}`,
+      title: displayedQuestion,
+      narrative:
+        answer.text.trim() ||
+        `${wording?.recordedAnswer || "Recorded answer to"}: ${displayedQuestion}`,
       narratorName: [person.givenName, person.familyName].join(" ").trim(),
       capturedAt: now,
       tags: ["interview", topic.id],
@@ -165,7 +176,7 @@ export async function finishInterview(id: string) {
       sourceIds: [sourceId],
       interview: {
         sessionId: id,
-        topic: topic.title,
+        topic: wording?.topic || topic.title,
         questionId: answer.questionId,
       },
     });

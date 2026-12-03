@@ -102,15 +102,29 @@ export interface BackupReceipt {
   downloadedAt: string;
   archiveVersion: string;
 }
+export function backupVersion(
+  updatedAt: string,
+  drafts: { id: string; updatedAt: string }[],
+) {
+  return JSON.stringify([
+    updatedAt,
+    ...drafts.map((draft) => `${draft.id}:${draft.updatedAt}`).sort(),
+  ]);
+}
 export function backupReminderDue(
   last: BackupReceipt | null,
   updatedAt: string,
   snoozedUntil: number,
   now = Date.now(),
 ) {
+  const validReceipt =
+    last &&
+    typeof last.downloadedAt === "string" &&
+    Number.isFinite(Date.parse(last.downloadedAt)) &&
+    typeof last.archiveVersion === "string";
   return (
     now >= snoozedUntil &&
-    (!last ||
+    (!validReceipt ||
       (Number.isFinite(Date.parse(last.downloadedAt)) &&
         now - Date.parse(last.downloadedAt) >= 7 * 86400000 &&
         updatedAt !== last.archiveVersion))
