@@ -149,7 +149,7 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
                     {n.person.familyName[0]}
                   </span>
                   <strong>{personName(n.person)}</strong>
-                  <small>{n.person.relationshipToYou || "Family member"}</small>
+                  <small>{n.person.relationshipToYou || tr("Family member")}</small>
                 </button>
               ))}
             </div>
@@ -169,7 +169,7 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           </span>
           <h2>{personName(person)}</h2>
           <p className="muted">
-            {person.relationshipToYou || "Family member"}
+            {person.relationshipToYou || tr("Family member")}
             {!person.isLiving ? tr(" · In memory") : ""}
           </p>
           {person.biography && <p className="person-bio">{person.biography}</p>}
@@ -205,7 +205,7 @@ export function FamilyTreeWorkspace({ archive }: { archive: FamilyArchive }) {
           {events.length ? (
             events.map((e) => (
               <div className="profile-event" key={e.id}>
-                <span>{e.date?.slice(0, 10) || "Undated"}</span>
+                <span>{e.date?.slice(0, 10) || tr("Undated")}</span>
                 <p>{e.description}</p>
                 {e.place && <small>{e.place}</small>}
               </div>

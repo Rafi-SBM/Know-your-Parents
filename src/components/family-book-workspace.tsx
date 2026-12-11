@@ -229,7 +229,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                         onChange={() => toggle("favouriteIds", favourite.id)}
                       />
                       <span>
-                        {favourite.quote || "Audio highlight"}
+                        {favourite.quote || tr("Audio highlight")}
                         <small>{story.title}</small>
                       </span>
                     </label>
@@ -307,7 +307,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
         <div className="book-print">
           <section className="book-cover">
             <span className="book-kicker">{tr("A family archive")}</span>
-            <h2>{options.title || "Our family stories"}</h2>
+            <h2>{options.title || tr("Our family stories")}</h2>
             <p>{options.subtitle}</p>
             <span className="book-counts">
               {chapters.length} {tr("people ·")} {storyCount} {tr("memories")}
@@ -398,7 +398,7 @@ export function FamilyBookWorkspace({ archive }: { archive: FamilyArchive }) {
                   <h3>{tr("Milestones")}</h3>
                   {events.map((e) => (
                     <div key={e.id}>
-                      <time>{e.date?.slice(0, 10) || "Undated"}</time>
+                      <time>{e.date?.slice(0, 10) || tr("Undated")}</time>
                       <span>
                         {e.description}
                         {e.place ? ` · ${e.place}` : ""}

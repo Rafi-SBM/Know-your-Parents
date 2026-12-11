@@ -75,7 +75,7 @@ type Page =
 const name = (p?: Person) =>
   p
     ? p.preferredName || `${p.givenName} ${p.familyName}`.trim()
-    : "Family member";
+    : tr("Family member");
 const date = (d?: string) =>
   d
     ? /^\d{4}$/.test(d)
@@ -86,7 +86,7 @@ const date = (d?: string) =>
           year: "numeric",
           timeZone: "UTC",
         })
-    : "Date unknown";
+    : tr("Date unknown");
 const initials = (p: Person) =>
   `${p.givenName[0] || ""}${p.familyName[0] || ""}`.toUpperCase();
 function Status({
@@ -369,7 +369,7 @@ export function FamilyWorkspace({
             ) : (
               <FileText size={12} />
             )}{" "}
-            {media?.type || "Story"}
+            {media?.type || tr("Story")}
           </span>
         </button>
         <div className="memory-body">
@@ -571,7 +571,7 @@ export function FamilyWorkspace({
                   href={`/archive/capture?prompt=${encodeURIComponent(question)}`}
                   className="question-card"
                 >
-                  <span>{topic}</span>
+                  <span>{tr(topic)}</span>
                   <h3>{tr(question)}</h3>
                   <span className="question-action">
                     {tr("Use question")} <ArrowRight size={17} />
@@ -606,7 +606,7 @@ export function FamilyWorkspace({
                     </button>
                   </div>
                   <span className="eyebrow">
-                    {p.relationshipToYou || "FAMILY"}
+                    {p.relationshipToYou || tr("FAMILY")}
                   </span>
                   <h2>{name(p)}</h2>
                   <p className="muted">
@@ -622,7 +622,7 @@ export function FamilyWorkspace({
                   )}
                   <p className="person-bio">
                     {p.biography ||
-                      "Add a short biography from this person’s profile."}
+                      tr("Add a short biography from this person’s profile.")}
                   </p>
                   <div className="person-relations">
                     {p.parentIds.length > 0 && (
@@ -1178,7 +1178,7 @@ function PersonForm({
           </p>
           {(["parentIds", "spouseIds", "childIds"] as const).map((key, i) => (
             <label key={key} className="field">
-              {["Parents", "Partner / spouse", "Children"][i]}
+              {tr(["Parents", "Partner / spouse", "Children"][i])}
               <select
                 multiple
                 value={p[key]}
@@ -1697,7 +1697,7 @@ function Capture({
             "Who taught you something you still carry?",
             "What’s a recipe that tastes like home?",
           ].map((q) => (
-            <p key={q}>“{q}”</p>
+            <p key={q}>“{tr(q)}”</p>
           ))}
         </div>
         <span className="aside-signoff">
@@ -1780,7 +1780,7 @@ function Timeline({
           {records.map((r) => (
             <article className="timeline-entry" key={r.id}>
               <div className="timeline-year">
-                {r.date?.slice(0, 4) || "Undated"}
+                {r.date?.slice(0, 4) || tr("Undated")}
               </div>
               <span
                 className={`timeline-dot ${r.inferred ? "inferred" : ""}`}

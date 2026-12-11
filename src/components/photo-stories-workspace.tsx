@@ -53,7 +53,7 @@ export function PhotoStoriesWorkspace({ archive }: { archive: FamilyArchive }) {
                   <p className="muted">
                     {[photoDate(m.photo), m.photo?.place]
                       .filter(Boolean)
-                      .join(" · ") || "Add a date, place, or people"}
+                      .join(" · ") || tr("Add a date, place, or people")}
                   </p>
                   {s && (
                     <button
@@ -220,7 +220,7 @@ function PhotoEditor({
               >
                 <img
                   src={preview}
-                  alt={title || "Photo to annotate"}
+                  alt={title || tr("Photo to annotate")}
                   onLoad={() => setLoaded(true)}
                   onError={() => {
                     setLoaded(false);

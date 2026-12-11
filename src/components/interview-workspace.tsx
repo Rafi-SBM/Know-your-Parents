@@ -129,7 +129,7 @@ export function InterviewWorkspace({ archive }: { archive: FamilyArchive }) {
                   <strong>{tr(interviewTopic(d.topicId)?.title)}</strong>
                   <p>
                     {archive.people.find((p) => p.id === d.personId)
-                      ?.givenName || "Choose a person"}{" "}
+                      ?.givenName || tr("Choose a person")}{" "}
                     ·{" "}
                     {
                       d.answers.filter((a) => a.text.trim() || a.clips.length)
